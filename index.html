@@ -421,7 +421,7 @@ function shell(){
   $('#foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><div class="brand" style="color:#fff;margin-bottom:10px">${logoHTML()}</div><p style="font-size:15px">${esc(s.tagline)}</p>${wa}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${s.tiktok?`<a href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`:''}</div>
    <div><h4>Navigasi</h4><a href="#/">Home</a><a href="#/materi">Materi</a><a href="#/artikel">Berita</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a></div>
-   <div><h4>Lainnya</h4><a href="#/petunjuk">Petunjuk</a><a href="#/faq">FAQ</a><a href="#/tentang">Tentang Kami</a></div>
+   <div><h4>Lainnya</h4><a href="#/petunjuk">Petunjuk</a><a href="#/faq">FAQ</a><a href="#/tentang">Tentang Kami</a><a href="#/privasi">Kebijakan Privasi</a></div>
   </div><div class="dis"><p>${esc(s.disclaimer)}</p>© ${new Date().getFullYear()} ${esc(s.siteName)}. All Rights Reserved.</div></div>`;
 }
 
@@ -489,6 +489,26 @@ event(){
 harga(){
   return crumb('Paket Harga')+`<div class="wrap page"><h1>Paket Harga</h1><p style="color:var(--muted)">Pilih paket yang sesuai kebutuhan latihan Anda.</p>${DB.prices.length?`<div class="grid g3" style="margin-top:24px">${DB.prices.map(p=>`<div class="card price ${p.highlight?'hl':''}"><h3>${esc(p.name)}</h3>${p.oldPrice?`<s class="old">${esc(p.oldPrice)}</s>`:''}<div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${p.highlight?'accent':''}" target="_blank" href="${waLink('Halo '+S().siteName+', saya ingin memilih paket '+p.name)}">Pilih paket</a></div>`).join('')}</div>`:'<div class="empty">Belum ada paket harga.</div>'}</div>`;
 },
+privasi(){const s=S(),n=esc(s.siteName);
+  const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  return crumb('Kebijakan Privasi')+`<div class="wrap page"><h1>Kebijakan Privasi</h1><div class="prose">
+  <p>Terakhir diperbarui: 5 Desember 2026</p>
+  <p>Halaman ini menjelaskan bagaimana ${n} menangani informasi pengunjung website.</p>
+  <h3>Informasi yang dikumpulkan</h3>
+  <p>Jika Anda mendaftar tryout, kami dapat meminta nama lengkap, email, nomor WhatsApp, kota asal, dan instansi atau formasi yang dituju. Jika Anda menghubungi kami, kami menerima informasi yang Anda kirimkan.</p>
+  <h3>Penggunaan informasi</h3>
+  <p>Informasi dipakai untuk menjalankan pendaftaran dan ujian, memberi akses paket, menjawab pertanyaan, dan memperbaiki layanan. Kami tidak menjual data pribadi Anda.</p>
+  <h3>Penyimpanan di perangkat Anda</h3>
+  <p>Browser Anda menyimpan riwayat nilai tryout dan daftar paket yang sudah dibuka. Anda dapat menghapusnya melalui pengaturan browser.</p>
+  <h3>Layanan pihak ketiga</h3>
+  <p>Website ini memakai layanan pihak lain, antara lain Supabase (penyimpanan data), jsDelivr (pustaka program), dan WhatsApp (komunikasi). Layanan tersebut dapat memproses data teknis seperti alamat IP sesuai kebijakan masing-masing.</p>
+  <h3>Cookie dan iklan</h3>
+  <p>Website ini dapat menampilkan iklan dari Google AdSense. Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan Anda sebelumnya ke website ini atau website lain. Cookie iklan memungkinkan Google dan mitranya menayangkan iklan berdasarkan kunjungan Anda ke website ini dan/atau situs lain di internet.</p>
+  <p>Anda dapat menonaktifkan iklan yang dipersonalisasi melalui ${L('https://www.google.com/settings/ads','Setelan Iklan Google')}. Anda juga dapat menonaktifkan cookie vendor pihak ketiga untuk iklan yang dipersonalisasi melalui ${L('https://www.aboutads.info/choices/','aboutads.info')}.</p>
+  <h3>Hak Anda</h3>
+  <p>Anda dapat meminta untuk melihat, memperbaiki, atau menghapus data pribadi Anda dengan menghubungi kami.</p>
+  <h3>Perubahan dan kontak</h3>
+  <p>Kebijakan ini dapat diperbarui sewaktu-waktu dan perubahannya ditampilkan di halaman ini.${s.whatsapp?`<br>WhatsApp: ${L('https://wa.me/'+waNum(s.whatsapp),esc(s.whatsapp))}`:''}${s.email?`<br>Email: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}</p></div></div>`},
 petunjuk(){return crumb('Petunjuk')+`<div class="wrap page"><h1>Petunjuk</h1><div class="prose">${para(S().petunjuk)}</div></div>`},
 tentang(){return crumb('Tentang Kami')+`<div class="wrap page"><h1>Tentang Kami</h1><div class="prose">${para(S().about)}</div></div>`},
 faq(){return crumb('FAQ')+`<div class="wrap page"><h1>FAQ</h1><div class="prose">${DB.faqs.length?DB.faqs.map(f=>`<details class="faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(''):'<div class="empty">Belum ada FAQ.</div>'}</div></div>`}
