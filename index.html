@@ -232,6 +232,24 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 }
 @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.hero .wrap{padding-top:40px;padding-bottom:44px}}
 @media(max-width:560px){.brand{font-size:15px;letter-spacing:.02em}.brand img{flex-shrink:0}}
+
+/* komentar */
+.kom{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.kom h3{margin-bottom:14px}
+.kom form.kf{display:grid;gap:10px;margin:0 0 20px}
+.kom .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.kc{padding:14px 0;border-bottom:1px solid var(--line)}
+.kc .kh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;font-size:14px}
+.kc .kh small{color:var(--muted)}
+.kc .kb{font-size:15.5px;margin:0 0 8px;word-break:break-word}
+.kc .ka{display:flex;flex-wrap:wrap;gap:14px}
+.kc .ka button{background:none;border:0;padding:0;color:var(--brand2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.kc .ka button.red{color:var(--bad)}
+.kc form.kf{margin:12px 0 0}
+.krep{margin-left:20px;padding-left:14px;border-left:3px solid var(--line)}
+.krep .kc:last-child{border-bottom:0}
+.kadm{background:var(--accent);color:#1d1503;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.04em}
+.kpend{background:#fff0dc;color:#9a5b12;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -483,7 +501,7 @@ paket(id){
 },
 berita(id){
   if(id){const a=byId(DB.articles,id);if(!a)return nf();
-    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><div class="prose"><span class="tag">${esc(a.cat||'Berita')}</span><h1 style="margin-top:10px">${esc(a.title)}</h1><p style="color:var(--muted)">${fdate(a.date)} · <a href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">Bagikan link</a></p>${a.image?`<img class="cover" src="${a.image}" alt="">`:''}${para(a.body)}</div></div>`}
+    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><div class="prose"><span class="tag">${esc(a.cat||'Berita')}</span><h1 style="margin-top:10px">${esc(a.title)}</h1><p style="color:var(--muted)">${fdate(a.date)} · <a href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">Bagikan link</a></p>${a.image?`<img class="cover" src="${a.image}" alt="">`:''}${para(a.body)}<div id="kom" class="kom"></div></div></div>`}
   return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div>`;
 },
 materi(){
@@ -907,6 +925,69 @@ function stdCatsModal(){
 
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
+
+/* ============ komentar berita ============ */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const kTgl=d=>{try{return new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const kForm=(aid,parent,isi)=>`<form class="kf" data-aid="${esc(aid)}" data-parent="${esc(parent||'')}">
+  ${ADMIN?'':`<input name="nama" placeholder="Nama Anda" maxlength="60" required value="${esc(lsGet('sw_nama')||'')}">`}
+  <textarea name="isi" rows="3" maxlength="1000" placeholder="${parent?'Tulis balasan…':'Tulis komentar…'}" required>${esc(isi||'')}</textarea>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div><button class="btn sm" type="submit">${parent?'Kirim balasan':'Kirim komentar'}</button>${parent?' <button class="btn sm ghost" type="button" data-kbatal>Batal</button>':''}</div>
+  ${ADMIN?'<small style="color:var(--muted)">Anda membalas sebagai Admin.</small>':'<small style="color:var(--muted)">Komentar akan tampil setelah disetujui admin.</small>'}
+</form>`;
+const kItem=(c,rootId)=>`<div class="kc" id="k-${esc(c.id)}">
+  <div class="kh"><b>${esc(c.name)}</b>${c.is_admin?'<span class="kadm">ADMIN</span>':''}${c.approved?'':'<span class="kpend">Menunggu persetujuan</span>'}<small>${kTgl(c.created_at)}</small></div>
+  <p class="kb">${esc(c.body).replace(/\n/g,'<br>')}</p>
+  <div class="ka"><button type="button" data-kbalas="${esc(c.id)}" data-kroot="${esc(rootId)}" data-knama="${esc(c.name)}">Balas</button>${ADMIN&&!c.approved?`<button type="button" data-ksetuju="${esc(c.id)}">Setujui</button>`:''}${ADMIN?`<button type="button" class="red" data-khapus="${esc(c.id)}">Hapus</button>`:''}</div>
+  <div class="kslot"></div></div>`;
+function kTampil(aid,rows){
+  const box=$('#kom');if(!box||box.dataset.aid!==aid)return;
+  const roots=rows.filter(c=>!c.parent_id),kids=id=>rows.filter(c=>c.parent_id===id);
+  const tampil=rows.filter(c=>c.approved).length,tunggu=rows.length-tampil;
+  box.innerHTML=`<h3>Komentar (${tampil})${ADMIN&&tunggu?` · <span style="color:#9a5b12">${tunggu} menunggu persetujuan</span>`:''}</h3>${kForm(aid,'')}`+
+    (roots.length?roots.map(c=>`<div class="kroot">${kItem(c,c.id)}<div class="krep">${kids(c.id).map(k=>kItem(k,c.id)).join('')}</div></div>`).join(''):'<p style="color:var(--muted)">Belum ada komentar. Jadilah yang pertama!</p>');
+}
+async function kMuat(aid){
+  const {data,error}=await sb.from('comments').select('*').eq('article_id',aid).order('created_at',{ascending:true});
+  const box=$('#kom');if(!box||box.dataset.aid!==aid)return;
+  if(error){box.innerHTML=ADMIN?`<p class="note">Komentar belum aktif: ${esc(error.message)}. Jalankan SQL pembuatan tabel komentar di Supabase.</p>`:'';return}
+  kTampil(aid,data||[]);
+}
+function initKomentar(aid){
+  const box=$('#kom');if(!box||!sb||!aid)return;
+  box.dataset.aid=aid;box.innerHTML='<h3>Komentar</h3><p style="color:var(--muted)">Memuat komentar…</p>';
+  kMuat(aid);
+}
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest&&e.target.closest('form.kf');if(!f)return;
+  e.preventDefault();
+  if(f.website&&f.website.value)return;           // jebakan bot
+  const nama=ADMIN?'Admin':(f.nama.value||'').trim().slice(0,60),isi=f.isi.value.trim();
+  if(!nama||!isi)return toast('Nama dan komentar wajib diisi',1);
+  if(!ADMIN&&Date.now()-(+lsGet('sw_kom_t')||0)<20000)return toast('Tunggu beberapa detik sebelum mengirim lagi',1);
+  const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const {error}=await sb.from('comments').insert({article_id:f.dataset.aid,parent_id:f.dataset.parent||null,name:nama,body:isi.slice(0,1000),is_admin:!!ADMIN,approved:!!ADMIN});
+  btn.disabled=false;
+  if(error)return toast('Gagal mengirim: '+error.message,1);
+  if(!ADMIN){lsSet('sw_nama',nama);lsSet('sw_kom_t',String(Date.now()))}
+  toast(ADMIN?'Balasan terkirim':'Terkirim. Komentar tampil setelah disetujui admin.');
+  await kMuat(f.dataset.aid);
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-kbalas],[data-ksetuju],[data-khapus],[data-kbatal]');if(!t)return;
+  const box=$('#kom');if(!box)return;const aid=box.dataset.aid;
+  if(t.dataset.kbatal!==undefined){t.closest('.kslot').innerHTML='';return}
+  if(t.dataset.kbalas){
+    box.querySelectorAll('.kslot').forEach(x=>x.innerHTML='');
+    t.closest('.kc').querySelector('.kslot').innerHTML=kForm(aid,t.dataset.kroot,'@'+t.dataset.knama+' ');
+    const ta=t.closest('.kc').querySelector('.kslot textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);return}
+  if(!ADMIN)return;
+  if(t.dataset.ksetuju){const {error}=await sb.from('comments').update({approved:true}).eq('id',t.dataset.ksetuju);if(error)return toast(error.message,1);toast('Komentar disetujui');return kMuat(aid)}
+  if(t.dataset.khapus){if(!confirm('Hapus komentar ini? Balasan di bawahnya ikut terhapus.'))return;const {error}=await sb.from('comments').delete().eq('id',t.dataset.khapus);if(error)return toast(error.message,1);toast('Komentar dihapus');return kMuat(aid)}
+});
+
 /* ============ router ============ */
 function render(){
   if(!DB)return;
@@ -927,6 +1008,7 @@ function render(){
   window.scrollTo(0,0);
   if(r==='tryout')tick();
   $('#nav').classList.remove('open');
+  if((r==='berita'||r==='artikel')&&a)initKomentar(a);
   const lf=$('#loginf');if(lf)lf.onsubmit=async e=>{e.preventDefault();const b=lf.querySelector('.btn');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:lf.em.value.trim(),password:lf.pw.value});b.disabled=false;if(error)toast('Login gagal: email atau password salah',1);else{ADMIN=true;render()}};
   const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();try{
     const v=await readForm(sf,window._sf,S());const np=v.newPassword;delete v.newPassword;
