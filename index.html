@@ -415,12 +415,12 @@ function shell(){
   const roots=catRoots();
   $('#nav').innerHTML=`<a href="#/">Home</a>
   <div class="dd"><button class="ddb" type="button">Bank Soal ▾</button><div class="ddm">${roots.map(r=>`<a href="#/kategori/${r.id}"><b>${esc(r.name)}</b></a>${menuAnak(r.id,1)}`).join('')||'<a>Belum ada kategori</a>'}</div></div>
-  <a href="#/artikel">Artikel</a><a href="#/materi">Materi</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a><a href="#/petunjuk">Petunjuk</a>`;
+  <a href="#/artikel">Berita</a><a href="#/materi">Materi</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a><a href="#/petunjuk">Petunjuk</a>`;
   const s=S();
   const wa=s.whatsapp?`<a href="https://wa.me/${waNum(s.whatsapp)}" target="_blank" rel="noopener">WhatsApp: ${esc(s.whatsapp)}</a>`:'';
   $('#foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><div class="brand" style="color:#fff;margin-bottom:10px">${logoHTML()}</div><p style="font-size:15px">${esc(s.tagline)}</p>${wa}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${s.tiktok?`<a href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`:''}</div>
-   <div><h4>Navigasi</h4><a href="#/">Home</a><a href="#/materi">Materi</a><a href="#/artikel">Artikel</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a></div>
+   <div><h4>Navigasi</h4><a href="#/">Home</a><a href="#/materi">Materi</a><a href="#/artikel">Berita</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a></div>
    <div><h4>Lainnya</h4><a href="#/petunjuk">Petunjuk</a><a href="#/faq">FAQ</a><a href="#/tentang">Tentang Kami</a></div>
   </div><div class="dis"><p>${esc(s.disclaimer)}</p>© ${new Date().getFullYear()} ${esc(s.siteName)}. All Rights Reserved.</div></div>`;
 }
@@ -428,7 +428,7 @@ function shell(){
 /* ============ public pages ============ */
 const pkgCard=p=>`<a class="card pk" href="#/paket/${p.id}"><div><span class="tag ${p.free?'free':'prem'}">${p.free?'GRATIS':'PREMIUM'}</span></div><h3>${esc(p.title)}</h3><div class="meta">${esc(byId(DB.categories,p.catId)?.name||'')}<br>${p.questions.length} soal · ${p.duration} menit</div><span class="btn sm">Lihat paket</span></a>`;
 const catCard=c=>`<a class="card cat" href="#/kategori/${c.id}"><div class="ci" style="${c.image?`background-image:url('${c.image}')`:''}">${c.image?'':esc(c.name.trim().charAt(0).toUpperCase())}</div><div class="cb"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="btn sm" style="align-self:flex-start">Lihat Bank Soal</span></div></a>`;
-const artCard=a=>`<a class="card art" href="#/artikel/${a.id}"><div class="ai" style="${a.image?`background-image:url('${a.image}')`:''}"></div><div class="ab"><div><span class="tag">${esc(a.cat||'Artikel')}</span></div><h3>${esc(a.title)}</h3><small>${fdate(a.date)}</small></div></a>`;
+const artCard=a=>`<a class="card art" href="#/artikel/${a.id}"><div class="ai" style="${a.image?`background-image:url('${a.image}')`:''}"></div><div class="ab"><div><span class="tag">${esc(a.cat||'Berita')}</span></div><h3>${esc(a.title)}</h3><small>${fdate(a.date)}</small></div></a>`;
 const crumb=(...p)=>`<div class="crumb wrap"><a href="#/">Home</a> › ${p.join(' › ')}</div>`;
 const waNum=n=>String(n).replace(/\D/g,'').replace(/^0/,'62');
 const waLink=txt=>S().whatsapp?`https://wa.me/${waNum(S().whatsapp)}?text=${encodeURIComponent(txt)}`:'#/tentang';
@@ -444,15 +444,15 @@ home(){
   </div></section>
   <section class="s"><div class="wrap grid g4 quick">
     <a class="card" href="#/materi"><b>Materi</b><span>Bahan belajar & unduhan</span></a>
-    <a class="card" href="#/artikel"><b>Artikel</b><span>Tips dan info seleksi</span></a>
+    <a class="card" href="#/artikel"><b>Berita</b><span>Tips dan info seleksi</span></a>
     <a class="card" href="#/event"><b>Event</b><span>Tryout akbar & webinar</span></a>
     <a class="card" href="#/petunjuk"><b>Petunjuk</b><span>Cara mulai latihan</span></a></div></section>
   <section class="s alt" id="bank"><div class="wrap"><div class="sh"><div><h2>Kategori Bank Soal</h2><p>Pilih kategori ujian yang ingin Anda pelajari</p></div></div>
     ${roots.length?`<div class="grid g3">${roots.map(catCard).join('')}</div>`:'<div class="empty">Belum ada kategori. Tambahkan dari Panel Admin.</div>'}</div></section>
   <section class="s"><div class="wrap"><div class="sh"><div><h2>Paket Tryout</h2><p>Latihan yang bisa langsung Anda kerjakan</p></div></div>
     ${pk.length?`<div class="grid g3">${pk.map(pkgCard).join('')}</div>`:'<div class="empty">Belum ada paket soal.</div>'}</div></section>
-  <section class="s alt"><div class="wrap"><div class="sh"><div><h2>Artikel Terbaru</h2><p>Tips dan informasi seputar seleksi</p></div><a class="btn ghost sm" href="#/artikel">Lihat semua</a></div>
-    ${ar.length?`<div class="grid g3">${ar.map(artCard).join('')}</div>`:'<div class="empty">Belum ada artikel.</div>'}</div></section>
+  <section class="s alt"><div class="wrap"><div class="sh"><div><h2>Berita Terbaru</h2><p>Tips dan informasi seputar seleksi</p></div><a class="btn ghost sm" href="#/artikel">Lihat semua</a></div>
+    ${ar.length?`<div class="grid g3">${ar.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div></section>
   <section class="s"><div class="wrap grid g3">
     <div class="card feat"><div class="ic">⏱</div><h3>Simulasi CAT</h3><p>Timer, navigasi nomor soal, dan penanda ragu-ragu seperti ujian berbasis komputer.</p></div>
     <div class="card feat"><div class="ic">🔄</div><h3>Soal Terbarui</h3><p>Bank soal terus ditambah oleh tim sehingga latihan tetap relevan.</p></div>
@@ -477,8 +477,8 @@ paket(id){
 },
 artikel(id){
   if(id){const a=byId(DB.articles,id);if(!a)return nf();
-    return crumb('<a href="#/artikel">Artikel</a>',esc(a.title))+`<div class="wrap page"><div class="prose"><span class="tag">${esc(a.cat||'Artikel')}</span><h1 style="margin-top:10px">${esc(a.title)}</h1><p style="color:var(--muted)">${fdate(a.date)}</p>${a.image?`<img class="cover" src="${a.image}" alt="">`:''}${para(a.body)}</div></div>`}
-  return crumb('Artikel')+`<div class="wrap page"><h1>Artikel</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada artikel.</div>'}</div>`;
+    return crumb('<a href="#/artikel">Berita</a>',esc(a.title))+`<div class="wrap page"><div class="prose"><span class="tag">${esc(a.cat||'Berita')}</span><h1 style="margin-top:10px">${esc(a.title)}</h1><p style="color:var(--muted)">${fdate(a.date)}</p>${a.image?`<img class="cover" src="${a.image}" alt="">`:''}${para(a.body)}</div></div>`}
+  return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div>`;
 },
 materi(){
   return crumb('Materi')+`<div class="wrap page"><h1>Materi</h1>${DB.materi.length?`<div class="grid g2">${DB.materi.map(m=>`<div class="card pk"><h3>${esc(m.title)}</h3><div class="meta">${esc(m.desc)}</div><div class="row">${m.file?`<a class="btn sm" href="${m.file}" download="${esc(m.fileName||'materi')}">⬇ Unduh ${esc(m.fileName||'file')}</a>`:''}${m.link?`<a class="btn sm ghost" href="${esc(m.link)}" target="_blank" rel="noopener">Buka tautan</a>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Belum ada materi.</div>'}</div>`;
@@ -636,8 +636,8 @@ const CRUD={
   head:[['wordpkg','⬆ Upload paket dari Word']],
   extra:x=>`<a class="ib" href="#/admin/soal/${x.id}">Kelola Soal</a>`,
   blank:()=>({title:'',catId:DB.categories[0]?.id||'',duration:100,free:true,code:'',desc:'',questions:[]})},
- articles:{label:'Artikel',title:'Artikel',sub:'Tulis artikel, tips, dan berita.',prepend:1,
-  fields:()=>[{name:'title',label:'Judul',req:1},{name:'cat',label:'Topik',hint:'Contoh: Tips & Trik, Info Pendaftaran'},{name:'date',label:'Tanggal',type:'date'},{name:'image',label:'Gambar sampul',type:'image'},{name:'body',label:'Isi artikel',type:'textarea',rows:12,hint:'Pisahkan paragraf dengan baris kosong.'}],
+ articles:{label:'Berita',title:'Berita',sub:'Tulis berita dan tips.',prepend:1,
+  fields:()=>[{name:'title',label:'Judul',req:1},{name:'cat',label:'Topik',hint:'Contoh: Tips & Trik, Info Pendaftaran'},{name:'date',label:'Tanggal',type:'date'},{name:'image',label:'Gambar sampul',type:'image'},{name:'body',label:'Isi berita',type:'textarea',rows:12,hint:'Pisahkan paragraf dengan baris kosong.'}],
   cols:[['Judul',x=>`<b>${esc(x.title)}</b>`],['Topik',x=>esc(x.cat)],['Tanggal',x=>fdate(x.date)]],
   blank:()=>({title:'',cat:'',date:today(),image:'',body:''})},
  materi:{label:'Materi',title:'Materi',sub:'Unggah file (PDF, DOC, PPT, dll, maks 8 MB) atau cantumkan tautan.',
@@ -669,7 +669,7 @@ function loginView(){
    <p style="text-align:center;margin:14px 0 0"><a href="#/">← Kembali ke website</a></p></form>`;
 }
 function dashView(){
-  const st=[['categories','Kategori',DB.categories.length],['packages','Paket soal',DB.packages.length],['questions','Total soal',DB.packages.reduce((a,p)=>a+p.questions.length,0),'packages'],['articles','Artikel',DB.articles.length],['materi','Materi',DB.materi.length],['events','Event',DB.events.length]];
+  const st=[['categories','Kategori',DB.categories.length],['packages','Paket soal',DB.packages.length],['questions','Total soal',DB.packages.reduce((a,p)=>a+p.questions.length,0),'packages'],['articles','Berita',DB.articles.length],['materi','Materi',DB.materi.length],['events','Event',DB.events.length]];
   const size=(JSON.stringify(DB).length/1048576).toFixed(2);
   return adminShell('dashboard',`<div class="ah"><div><h1>Dashboard</h1><p>Kelola seluruh isi website ${esc(S().siteName)} dari sini.</p></div></div>
   <div class="dash">${st.map(s=>`<a class="card" href="#/admin/${s[3]||s[0]}"><b>${s[2]}</b>${s[1]}</a>`).join('')}</div>
