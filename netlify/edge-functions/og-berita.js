@@ -11,23 +11,30 @@ export default async (request, context) => {
   const m = url.pathname.match(/^\/berita\/([^/]+)\/?$/);
   if (!m) return context.next();
   const id = decodeURIComponent(m[1]);
+  const debug = url.searchParams.get("debug") === "1";
+  const info = { id, step: "mulai" };
 
   // ambil halaman utama (index.html)
   const page = await fetch(new URL("/", url.origin));
   let html = await page.text();
+  info.htmlBytes = html.length;
 
   try {
     const api =
       `${SUPABASE_URL}/rest/v1/items?kind=eq.articles&id=eq.${encodeURIComponent(id)}&select=data&limit=1`;
-    const r = await fetch(api, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const r = await fetch(api, { headers: { apikey: SUPABASE_KEY } });
+    info.supabaseStatus = r.status;
     const rows = await r.json();
-    const a = rows && rows[0] && rows[0].data;
+    info.rows = Array.isArray(rows) ? rows.length : rows;
+    const a = Array.isArray(rows) && rows[0] && rows[0].data;
     if (a) {
       const title = esc(a.title || "Berita");
       const plain = String(a.body || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
       const desc = esc(plain.length > 160 ? plain.slice(0, 157) + "..." : plain || "Berita SAHWAHITA - BIMBEL - CAT");
       const image = a.image && /^https?:\/\//.test(a.image) ? a.image : "";
       const canonical = `${url.origin}/berita/${encodeURIComponent(id)}`;
+      info.title = a.title;
+      info.image = image ? image.slice(0, 120) : (a.image ? "(bukan URL: " + String(a.image).slice(0, 20) + "...)" : "(kosong)");
 
       // hapus tag og bawaan, lalu pasang yang khusus berita ini
       html = html.replace(/<meta property="og:[^>]*>\s*/g, "");
@@ -41,9 +48,19 @@ export default async (request, context) => {
         `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
       ].join("\n");
       html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>\n${tags}`);
+      info.step = "tag disisipkan";
+    } else {
+      info.step = "berita tidak ditemukan / data kosong";
+      info.detail = JSON.stringify(rows).slice(0, 200);
     }
   } catch (e) {
-    // jika gagal, tetap tampilkan halaman biasa
+    info.step = "error: " + e.message;
+  }
+
+  if (debug) {
+    return new Response(JSON.stringify(info, null, 2), {
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
   }
 
   return new Response(html, {
