@@ -107,7 +107,8 @@ section.s.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px
 .price.hl{border:2px solid var(--accent)}
 .price.hl:before{content:"Terpopuler";position:absolute;top:-12px;left:24px;background:var(--accent);color:#3b2406;font-size:12px;font-weight:800;padding:3px 12px;border-radius:99px}
 .price .amt{font-size:34px;font-weight:800;color:var(--brand)}
-.price .amt small{font-size:14px;font-weight:600;color:var(--muted)}
+.price .old{color:var(--muted);font-size:19px;font-weight:700}
+.price .amt small{display:block;font-size:14px;font-weight:600;color:var(--muted)}
 .price ul{list-style:none;padding:0;margin:6px 0 12px;flex:1}
 .price li{padding:5px 0 5px 26px;position:relative;font-size:15px}
 .price li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
@@ -291,6 +292,8 @@ async function loadData(){
     SNAP[r.kind+'|'+r.id]=sig(r.pos,r.data);
   });
   if(DB.settings.siteName==='SAHWAHITA')DB.settings.siteName='SAHWAHITA - BIMBEL - CAT';
+  if(['','82145404303'].includes(String(DB.settings.whatsapp||'').replace(/\D/g,'').replace(/^(62|0)/,'')))DB.settings.whatsapp='081958817344';
+  DB.prices.forEach(p=>{if(p.oldPrice===undefined&&/250\.000/.test(p.price))Object.assign(p,{oldPrice:'IDR 500.000,-',price:'IDR 250.000,-',period:'Sekali bayar'})});
 }
 async function save(){
   try{
@@ -339,7 +342,7 @@ function seed(){
       heroBadge:'Tryout CPNS · PPPK · Sekolah Kedinasan',
       heroTitle:'Latihan CAT Lebih Terarah, Lulus Lebih Percaya Diri',
       heroSub:'Kerjakan tryout SKD, SKB, dan seleksi lanjutan dengan sistem yang mirip ujian sebenarnya, lengkap dengan skor otomatis dan pembahasan.',
-      heroBtn:'Mulai Tryout',whatsapp:'',email:'',instagram:'',tiktok:'',
+      heroBtn:'Mulai Tryout',whatsapp:'081958817344',email:'',instagram:'',tiktok:'',
       about:'SAHWAHITA adalah platform latihan soal dan simulasi Computer Assisted Test (CAT) yang membantu peserta seleksi mempersiapkan diri dengan latihan terukur.\n\nEdit teks ini dari Panel Admin > Pengaturan.',
       petunjuk:'1. Pilih kategori di menu Bank Soal.\n2. Pilih paket tryout, lalu tekan Mulai.\n3. Jawab soal sebelum waktu habis. Gunakan tombol Ragu-ragu untuk menandai soal yang ingin dicek ulang.\n4. Tekan Selesai untuk melihat skor dan pembahasan.',
       disclaimer:'SAHWAHITA adalah platform belajar dan simulasi ujian mandiri. Konten disusun untuk tujuan edukasi dan latihan, tidak berafiliasi dengan BKN atau instansi pemerintah mana pun. Hasil latihan bukan jaminan kelulusan pada seleksi sesungguhnya.'},
@@ -391,7 +394,7 @@ function shell(){
   <div class="dd"><button class="ddb" type="button">Bank Soal ▾</button><div class="ddm">${roots.map(r=>`<a href="#/kategori/${r.id}"><b>${esc(r.name)}</b></a>${catKids(r.id).map(k=>`<a class="sub" href="#/kategori/${k.id}">${esc(k.name)}</a>`).join('')}`).join('')||'<a>Belum ada kategori</a>'}</div></div>
   <a href="#/artikel">Artikel</a><a href="#/materi">Materi</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a><a href="#/petunjuk">Petunjuk</a>`;
   const s=S();
-  const wa=s.whatsapp?`<a href="https://wa.me/${esc(s.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp: ${esc(s.whatsapp)}</a>`:'';
+  const wa=s.whatsapp?`<a href="https://wa.me/${waNum(s.whatsapp)}" target="_blank" rel="noopener">WhatsApp: ${esc(s.whatsapp)}</a>`:'';
   $('#foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><div class="brand" style="color:#fff;margin-bottom:10px">${logoHTML()}</div><p style="font-size:15px">${esc(s.tagline)}</p>${wa}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${s.tiktok?`<a href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`:''}</div>
    <div><h4>Navigasi</h4><a href="#/">Home</a><a href="#/materi">Materi</a><a href="#/artikel">Artikel</a><a href="#/event">Event</a><a href="#/harga">Paket Harga</a></div>
@@ -404,7 +407,8 @@ const pkgCard=p=>`<a class="card pk" href="#/paket/${p.id}"><div><span class="ta
 const catCard=c=>`<a class="card cat" href="#/kategori/${c.id}"><div class="ci" style="${c.image?`background-image:url('${c.image}')`:''}">${c.image?'':esc(c.name.trim().charAt(0).toUpperCase())}</div><div class="cb"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="btn sm" style="align-self:flex-start">Lihat Bank Soal</span></div></a>`;
 const artCard=a=>`<a class="card art" href="#/artikel/${a.id}"><div class="ai" style="${a.image?`background-image:url('${a.image}')`:''}"></div><div class="ab"><div><span class="tag">${esc(a.cat||'Artikel')}</span></div><h3>${esc(a.title)}</h3><small>${fdate(a.date)}</small></div></a>`;
 const crumb=(...p)=>`<div class="crumb wrap"><a href="#/">Home</a> › ${p.join(' › ')}</div>`;
-const waLink=txt=>S().whatsapp?`https://wa.me/${S().whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`:'#/tentang';
+const waNum=n=>String(n).replace(/\D/g,'').replace(/^0/,'62');
+const waLink=txt=>S().whatsapp?`https://wa.me/${waNum(S().whatsapp)}?text=${encodeURIComponent(txt)}`:'#/tentang';
 
 const pages={
 home(){
@@ -460,7 +464,7 @@ event(){
   return crumb('Event')+`<div class="wrap page"><h1>Event</h1>${DB.events.length?`<div class="grid g2">${DB.events.map(e=>`<div class="card art">${e.image?`<div class="ai" style="background-image:url('${e.image}')"></div>`:''}<div class="ab"><span class="tag">${fdate(e.date)}${e.place?' · '+esc(e.place):''}</span><h3>${esc(e.title)}</h3><div>${para(e.desc)}</div>${e.link?`<a class="btn sm" href="${esc(e.link)}" target="_blank" rel="noopener" style="align-self:flex-start">Selengkapnya</a>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Belum ada event.</div>'}</div>`;
 },
 harga(){
-  return crumb('Paket Harga')+`<div class="wrap page"><h1>Paket Harga</h1><p style="color:var(--muted)">Pilih paket yang sesuai kebutuhan latihan Anda.</p>${DB.prices.length?`<div class="grid g3" style="margin-top:24px">${DB.prices.map(p=>`<div class="card price ${p.highlight?'hl':''}"><h3>${esc(p.name)}</h3><div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${p.highlight?'accent':''}" target="_blank" href="${waLink('Halo '+S().siteName+', saya ingin memilih paket '+p.name)}">Pilih paket</a></div>`).join('')}</div>`:'<div class="empty">Belum ada paket harga.</div>'}</div>`;
+  return crumb('Paket Harga')+`<div class="wrap page"><h1>Paket Harga</h1><p style="color:var(--muted)">Pilih paket yang sesuai kebutuhan latihan Anda.</p>${DB.prices.length?`<div class="grid g3" style="margin-top:24px">${DB.prices.map(p=>`<div class="card price ${p.highlight?'hl':''}"><h3>${esc(p.name)}</h3>${p.oldPrice?`<s class="old">${esc(p.oldPrice)}</s>`:''}<div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${p.highlight?'accent':''}" target="_blank" href="${waLink('Halo '+S().siteName+', saya ingin memilih paket '+p.name)}">Pilih paket</a></div>`).join('')}</div>`:'<div class="empty">Belum ada paket harga.</div>'}</div>`;
 },
 petunjuk(){return crumb('Petunjuk')+`<div class="wrap page"><h1>Petunjuk</h1><div class="prose">${para(S().petunjuk)}</div></div>`},
 tentang(){return crumb('Tentang Kami')+`<div class="wrap page"><h1>Tentang Kami</h1><div class="prose">${para(S().about)}</div></div>`},
@@ -621,7 +625,7 @@ const CRUD={
   cols:[['Event',x=>`<b>${esc(x.title)}</b>`],['Tanggal',x=>fdate(x.date)],['Lokasi',x=>esc(x.place)]],
   blank:()=>({title:'',date:today(),place:'Online',desc:'',image:'',link:''})},
  prices:{label:'Paket Harga',title:'Paket Harga',sub:'Daftar paket langganan yang tampil di halaman Paket Harga.',
-  fields:()=>[{name:'name',label:'Nama paket',req:1},{name:'price',label:'Harga',hint:'Contoh: Rp49.000',req:1},{name:'period',label:'Periode',hint:'Contoh: per bulan'},{name:'features',label:'Fitur (satu per baris)',type:'lines'},{name:'highlight',label:'Tandai sebagai "Terpopuler"',type:'checkbox'}],
+  fields:()=>[{name:'name',label:'Nama paket',req:1},{name:'price',label:'Harga',hint:'Contoh: Rp49.000',req:1},{name:'oldPrice',label:'Harga coret (opsional)',hint:'Contoh: IDR 500.000,-'},{name:'period',label:'Periode',hint:'Contoh: per bulan'},{name:'features',label:'Fitur (satu per baris)',type:'lines'},{name:'highlight',label:'Tandai sebagai "Terpopuler"',type:'checkbox'}],
   cols:[['Paket',x=>`<b>${esc(x.name)}</b>`],['Harga',x=>esc(x.price)],['Periode',x=>esc(x.period)]],
   blank:()=>({name:'',price:'',period:'',features:[],highlight:false})},
  faqs:{label:'FAQ',title:'FAQ',sub:'Pertanyaan yang sering diajukan.',
@@ -682,7 +686,7 @@ const toBulk=qs=>qs.map(q=>[q.q,...q.opts.map((o,i)=>o?`${LET[i]}. ${o}`:null).f
 function settingsView(){
   const f=[{name:'siteName',label:'Nama website',req:1},{name:'tagline',label:'Tagline'},{name:'logo',label:'Logo (opsional)',type:'image'},
    {name:'heroBadge',label:'Beranda: label kecil'},{name:'heroTitle',label:'Beranda: judul besar'},{name:'heroSub',label:'Beranda: sub judul',type:'textarea',rows:3},{name:'heroBtn',label:'Beranda: teks tombol'},
-   {name:'whatsapp',label:'Nomor WhatsApp',hint:'Format internasional tanpa +, contoh 6281234567890'},{name:'email',label:'Email'},{name:'instagram',label:'Tautan Instagram'},{name:'tiktok',label:'Tautan TikTok'},
+   {name:'whatsapp',label:'Nomor WhatsApp',hint:'Contoh 081234567890 atau 6281234567890'},{name:'email',label:'Email'},{name:'instagram',label:'Tautan Instagram'},{name:'tiktok',label:'Tautan TikTok'},
    {name:'about',label:'Halaman Tentang Kami',type:'textarea',rows:6},{name:'petunjuk',label:'Halaman Petunjuk',type:'textarea',rows:6},{name:'disclaimer',label:'Disclaimer footer',type:'textarea',rows:3},
    {name:'newPassword',label:'Password admin baru',type:'password',hint:'Kosongkan jika tidak ingin mengganti (minimal 6 karakter). Password login admin diatur lewat Supabase Auth.'}];
   window._sf=f;
