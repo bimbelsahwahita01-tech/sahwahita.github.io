@@ -251,6 +251,8 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .post h3{font-size:20px;line-height:1.35;color:var(--brand2);margin:1.8em 0 .5em}
 .post strong{color:var(--brand)}
 .post a{text-decoration:underline;text-underline-offset:2px}
+.post a.lbtn{display:inline-block;max-width:100%;margin:4px 0;padding:11px 22px;background:#1d4ed8;color:#fff;border-radius:10px;font-weight:600;line-height:1.4;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.post a.lbtn:hover{background:#1e40af;color:#fff}
 .post ul,.post ol{list-style:none;margin:0 0 1.4em;padding:0}
 .post li{position:relative;margin:0 0 8px;padding:11px 16px 11px 46px;background:#fff;border:1px solid var(--line);border-radius:12px;line-height:1.6}
 .post ul li:before{content:"";position:absolute;left:18px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--accent)}
@@ -329,7 +331,7 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 const byId=(a,id)=>a.find(x=>x.id===id);
 const para=t=>esc(t).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
 /* isi berita: mendukung teks biasa + format sederhana (## judul, - daftar, 1. daftar, **tebal**, > catatan, | tabel |) */
-const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(https?:\/\/[^\s<]*[^\s<.,;:!?)&])/g,'<a href="$1" target="_blank" rel="noopener nofollow">$1</a>');
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s()<]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)&])/g,(m,nama,url,polos)=>nama?`<a class="lbtn" href="${url}" target="_blank" rel="noopener nofollow">${nama}</a>`:`<a href="${polos}" target="_blank" rel="noopener nofollow">${polos}</a>`);
 const readMin=t=>Math.max(1,Math.round(String(t||'').split(/\s+/).filter(Boolean).length/200));
 const artBody=t=>{
   const blocks=String(t??'').replace(/\r/g,'').split(/\n{2,}/).map(b=>b.trim()).filter(Boolean);let out='';
@@ -690,6 +692,7 @@ function fieldHTML(f,v){
     case 'textarea':return `<div class="fld">${lbl}<textarea id="${id}" name="${f.name}" rows="${f.rows||4}" class="${f.mono?'mono':''}">${esc(v)}</textarea></div>`;
     case 'lines':return `<div class="fld">${lbl}<textarea id="${id}" name="${f.name}" rows="${f.rows||5}">${esc((v||[]).join('\n'))}</textarea></div>`;
     case 'select':return `<div class="fld">${lbl}<select id="${id}" name="${f.name}">${f.options.map(([val,t])=>`<option value="${esc(val)}" ${String(v??'')===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+    case 'linkbox':return `<div class="fld"><label>Sematkan link (tombol biru)<small>Letakkan kursor di Isi berita, isi dua kolom ini, lalu klik Sisipkan.</small></label><input data-lname placeholder="Nama tombol, mis. Download E-Book Paket 1" style="margin-bottom:8px"><input data-lurl type="url" placeholder="https://..." style="margin-bottom:8px"><button type="button" class="btn ghost" data-linsert>Sisipkan link</button></div>`;
     case 'note':return `<div class="note">${f.html}</div>`;
     case 'rawfile':return `<div class="fld">${lbl}<input type="file" id="${id}" name="${f.name}" accept="${f.accept||''}"></div>`;
     case 'checkbox':return `<label class="chk"><input type="checkbox" name="${f.name}" ${v?'checked':''}> ${esc(f.label)}</label>`;
@@ -701,7 +704,7 @@ function fieldHTML(f,v){
 async function readForm(form,fields,old={}){
   const out={};
   for(const f of fields){
-    if(f.type==='note')continue;
+    if(f.type==='note'||f.type==='linkbox')continue;
     const el=form.elements[f.name];
     if(f.type==='rawfile'){out[f.name]=el.files[0]||null;if(f.req&&!out[f.name])throw new Error(`${f.label} wajib dipilih`);continue}
     if(f.type==='checkbox'){out[f.name]=el.checked;continue}
@@ -733,6 +736,16 @@ function formModal({title,fields,values={},onSave,wide,saveText}){
     try{const v=await readForm(e.target,fields,values);await onSave(v);closeModal()}
     catch(err){toast(err.message,1)}finally{btn.disabled=false}
   };
+  const ins=m.querySelector('[data-linsert]');
+  if(ins)ins.onclick=()=>{
+    const n=m.querySelector('[data-lname]'),u=m.querySelector('[data-lurl]'),ta=m.querySelector('[name=body]');
+    const nama=n.value.replace(/[\[\]]/g,'').trim();let url=u.value.trim();
+    if(!nama||!url)return toast('Isi nama tombol dan alamat link dulu',1);
+    if(!/^https?:\/\//i.test(url))url='https://'+url;
+    url=url.replace(/^https?/i,x=>x.toLowerCase()).replace(/\s/g,'%20').replace(/\(/g,'%28').replace(/\)/g,'%29');
+    ta.setRangeText(`[${nama}](${url})`,ta.selectionStart,ta.selectionEnd,'end');
+    n.value=u.value='';ta.focus();
+  };
   const first=m.querySelector('input:not([type=file]):not([type=checkbox]),textarea');first&&first.focus();
 }
 
@@ -754,7 +767,7 @@ const CRUD={
   extra:x=>`<a class="ib" href="#/admin/soal/${x.id}">Kelola Soal</a>`,
   blank:()=>({title:'',catId:DB.categories[0]?.id||'',duration:100,free:true,code:'',desc:'',questions:[]})},
  articles:{label:'Berita',title:'Berita',sub:'Tulis berita dan tips.',prepend:1,
-  fields:()=>[{name:'title',label:'Judul',req:1},{name:'cat',label:'Topik',hint:'Contoh: Tips & Trik, Info Pendaftaran'},{name:'date',label:'Tanggal',type:'date'},{name:'image',label:'Gambar sampul',type:'image'},{name:'body',label:'Isi berita',type:'textarea',rows:12,hint:'Pisahkan paragraf dengan baris kosong.'}],
+  fields:()=>[{name:'title',label:'Judul',req:1},{name:'cat',label:'Topik',hint:'Contoh: Tips & Trik, Info Pendaftaran'},{name:'date',label:'Tanggal',type:'date'},{name:'image',label:'Gambar sampul',type:'image'},{name:'body',label:'Isi berita',type:'textarea',rows:12,hint:'Pisahkan paragraf dengan baris kosong.'},{type:'linkbox'}],
   cols:[['Judul',x=>`<b>${esc(x.title)}</b>`],['Topik',x=>esc(x.cat)],['Tanggal',x=>fdate(x.date)]],
   blank:()=>({title:'',cat:'',date:today(),image:'',body:''})},
  materi:{label:'Materi',title:'Materi',sub:'Unggah file (PDF, DOC, PPT, dll, maks 8 MB) atau cantumkan tautan.',
