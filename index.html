@@ -93,7 +93,31 @@ section.s.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px
 .pk .btn{align-self:flex-start}
 .art{overflow:hidden;color:var(--ink);display:flex;flex-direction:column;transition:.15s}
 .art:hover{transform:translateY(-3px)}
-.art .ai{height:160px;background:linear-gradient(135deg,#e8f2f4,#cfe3e7) center/cover}
+
+
+.art .ai {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 20 / 9;
+    min-height: 0;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: #071533;
+}
+
+/* Jika gambar menggunakan tag img */
+.art .ai img,
+.art img.ai {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+
 .art .ab{padding:16px;display:flex;flex-direction:column;gap:6px}
 .art h3{font-size:17px;margin:0}
 .art small{color:var(--muted)}
