@@ -97,32 +97,6 @@ section.s.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px
 
 
 
-.art .ai {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    height: auto;
-    min-height: 0;
-    background-size: 100% 100% !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-color: #071533;
-}
-
-
-
-
-.art .ai img,
-.art img.ai {
-    display: block;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    object-position: center;
-}
-
-
 .art .ab{padding:16px;display:flex;flex-direction:column;gap:6px}
 .art h3{font-size:17px;margin:0}
 .art small{color:var(--muted)}
@@ -272,7 +246,6 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .post .pmeta .dot{width:4px;height:4px;border-radius:50%;background:#b8c6cc;display:inline-block}
 .post .pmeta .share{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid var(--line);border-radius:99px;font-weight:600;font-size:13.5px;color:var(--brand);background:#fff}
 .post .pmeta .share:hover{border-color:var(--brand2);background:#f0f3fa}
-.post img.cover{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:16px;box-shadow:var(--sh);margin:6px 0 30px}
 .post p{margin:0 0 1.2em}
 .post p,.post li,.post blockquote{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .post p.lead{font-size:19.5px;line-height:1.75;color:#2a3d45}
@@ -300,7 +273,6 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .pcta span{display:block;font-size:15px;line-height:1.5;opacity:.9;margin-top:2px}
 .pmore{margin-top:56px;padding-top:30px;border-top:1px solid var(--line)}
 .pmore h3{font-size:22px;margin:0 0 16px}
-.art .ai{height:auto;aspect-ratio:1200/630}
 .art h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 .art small{margin-top:auto}
 @media(max-width:560px){
@@ -308,8 +280,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
  .post p.lead{font-size:17.5px}
  .post h2{font-size:21px}
  .post .pmeta .share{margin-left:0}
- .post img.cover{border-radius:12px;margin-bottom:22px}
- .pcta{padding:18px}
+  .pcta{padding:18px}
  .pcta .btn{width:100%}
 }
 
@@ -331,30 +302,15 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .kadm{background:var(--accent);color:#1d1503;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.04em}
 .kpend{background:#fff0dc;color:#9a5b12;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
 
-/* PERBAIKAN GAMBAR SAMPUL BERITA SAHWAHITA */
-
-/* Gambar pada kartu daftar berita */
-.art .ai {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 20 / 9;
-    background-size: contain !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-color: #071533;
-}
-
-/* Gambar pada halaman detail berita */
-.post img.cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 20 / 9;
-    object-fit: contain !important;
-    object-position: center;
-    background: #071533;
-    border-radius: 16px;
-}
+/* SAMPUL BERITA: seragam 16:9, gambar utuh, sisa ruang diisi versi buram gambar */
+.art .ai,.post .cover{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;background-color:#071533}
+.art .ai{padding:0;font-size:0}
+.art .ai::before,.art .ai::after,.post .cover::before{content:"";position:absolute;inset:0;background-image:inherit;background-position:center;background-repeat:no-repeat}
+.art .ai::before,.post .cover::before{inset:-24px;background-size:cover;filter:blur(18px) brightness(.8)}
+.art .ai::after{background-size:contain}
+.post .cover{margin:6px 0 30px;border-radius:16px;box-shadow:var(--sh)}
+.post .cover img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:560px){.post .cover{border-radius:12px;margin-bottom:22px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -630,7 +586,7 @@ paket(id){
 },
 berita(id){
   if(id){const a=byId(DB.articles,id);if(!a)return nf();
-    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat||'Berita')}</span><h1>${esc(a.title)}</h1><div class="pmeta"><span>${fdate(a.date)}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span><a class="share" href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">🔗 Bagikan</a></div></header>${a.image?`<img class="cover" src="${a.image}" alt="${esc(a.title)}">`:''}${artBody(a.body)}<div class="pcta"><div><b>Siap berlatih?</b><span>Coba try out dan latihan soal untuk mengukur kesiapan kamu.</span></div><a class="btn accent" href="#/harga">Lihat Paket</a></div><div id="kom" class="kom"></div></article>${DB.articles.filter(x=>x.id!==a.id).length?`<section class="pmore"><h3>Baca juga</h3><div class="grid g3">${DB.articles.filter(x=>x.id!==a.id).slice(0,3).map(artCard).join('')}</div></section>`:''}</div>`}
+    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat||'Berita')}</span><h1>${esc(a.title)}</h1><div class="pmeta"><span>${fdate(a.date)}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span><a class="share" href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">🔗 Bagikan</a></div></header>${a.image?`<div class="cover" style="background-image:url('${a.image}')"><img src="${a.image}" alt="${esc(a.title)}"></div>`:''}${artBody(a.body)}<div class="pcta"><div><b>Siap berlatih?</b><span>Coba try out dan latihan soal untuk mengukur kesiapan kamu.</span></div><a class="btn accent" href="#/harga">Lihat Paket</a></div><div id="kom" class="kom"></div></article>${DB.articles.filter(x=>x.id!==a.id).length?`<section class="pmore"><h3>Baca juga</h3><div class="grid g3">${DB.articles.filter(x=>x.id!==a.id).slice(0,3).map(artCard).join('')}</div></section>`:''}</div>`}
   return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div>`;
 },
 materi(){
