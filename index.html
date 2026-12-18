@@ -227,6 +227,7 @@ table.t td.act{white-space:nowrap;text-align:right}
 .dash a{padding:20px;color:var(--ink);transition:.15s}
 .dash a:hover{transform:translateY(-2px);border-color:var(--brand2)}
 .dash b{font-size:32px;color:var(--brand);display:block}
+.vs{padding:20px}.vs table{width:100%;margin-top:8px}.vs td{padding:8px 0;border-top:1px solid var(--line)}
 .login{max-width:400px;margin:12vh auto;padding:32px}
 .note{background:#fff7e8;border:1px solid #f4d9a8;color:#7a4d0b;border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:18px}
 textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
@@ -856,6 +857,7 @@ function dashView(){
   const size=(JSON.stringify(DB).length/1048576).toFixed(2);
   return adminShell('dashboard',`<div class="ah"><div><h1>Dashboard</h1><p>Kelola seluruh isi website ${esc(S().siteName)} dari sini.</p></div></div>
   <div class="dash">${st.map(s=>`<a class="card" href="#/admin/${s[3]||s[0]}"><b>${s[2]}</b>${s[1]}</a>`).join('')}</div>
+  <h3 style="margin:0 0 12px">Statistik pengunjung</h3><div class="dash" id="vstat"><div class="card vs" style="color:var(--muted)">Memuat statistik…</div></div>
   <div class="note">Data tersimpan di Supabase (±${size} MB teks). Lakukan <a href="#/admin/backup">backup</a> secara berkala.</div>`);
 }
 function listView(key){
@@ -1127,6 +1129,36 @@ document.addEventListener('click',async e=>{
   if(t.dataset.khapus){if(!confirm('Hapus komentar ini? Balasan di bawahnya ikut terhapus.'))return;const {error}=await sb.from('comments').delete().eq('id',t.dataset.khapus);if(error)return toast(error.message,1);toast('Komentar dihapus');return kMuat(aid)}
 });
 
+/* ============ statistik pengunjung ============ */
+let _lastV='';
+function catatKunjungan(){
+  try{
+    if(!sb||ADMIN)return;
+    const p=location.hash.replace(/^#\/?/,'');
+    if(/^admin/.test(p)||/^(tryout|hasil)/.test(p))return;
+    if(/bot|crawl|spider|preview|facebookexternalhit/i.test(navigator.userAgent))return;
+    if(_lastV===p)return;_lastV=p;
+    let v=lsGet('sw_vid');if(!v){v=uid()+uid();lsSet('sw_vid',v)}
+    sb.from('visits').insert({visitor:v,path:('/'+p).slice(0,150)}).then(()=>{},()=>{});
+  }catch(e){}
+}
+function labelHal(p){
+  const m=String(p).match(/^\/(berita|artikel)\/([^\/]+)/);
+  if(m){const a=byId(DB.articles,m[2]);return a?'Berita: '+a.title:p}
+  return p==='/'||p===''?'Beranda':p;
+}
+async function muatStat(){
+  const box=$('#vstat');if(!box||!sb)return;
+  const {data,error}=await sb.rpc('visit_stats');
+  if(!$('#vstat'))return;
+  if(error){$('#vstat').innerHTML=`<div class="note" style="grid-column:1/-1;margin:0">Statistik belum aktif: ${esc(error.message)}. Jalankan SQL pencatat kunjungan di Supabase.</div>`;return}
+  const d=typeof data==='string'?JSON.parse(data):(data||{});
+  const n=v=>Number(v||0).toLocaleString('id-ID');
+  const kartu=[['Pengunjung hari ini',d.unik_hari],['7 hari terakhir',d.unik_7],['30 hari terakhir',d.unik_30],['Total pengunjung unik',d.unik_total],['Total tayangan halaman',d.tayangan_total]];
+  $('#vstat').innerHTML=kartu.map(k=>`<div class="card vs"><b>${n(k[1])}</b>${k[0]}</div>`).join('')+
+    ((d.top||[]).length?`<div class="card vs" style="grid-column:1/-1"><b style="font-size:16px">Halaman terpopuler (30 hari)</b><table><tbody>${d.top.map(t=>`<tr><td>${esc(labelHal(t.path))}</td><td style="text-align:right"><b style="font-size:16px;display:inline">${n(t.n)}</b></td></tr>`).join('')}</tbody></table></div>`:'');
+}
+
 /* ============ router ============ */
 function render(){
   if(!DB)return;
@@ -1148,6 +1180,7 @@ function render(){
   if(r==='tryout')tick();
   $('#nav').classList.remove('open');
   if((r==='berita'||r==='artikel')&&a)initKomentar(a);
+  catatKunjungan();if(r==='admin'&&(!a||a==='dashboard'))muatStat();
   const lf=$('#loginf');if(lf)lf.onsubmit=async e=>{e.preventDefault();const b=lf.querySelector('.btn');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:lf.em.value.trim(),password:lf.pw.value});b.disabled=false;if(error)toast('Login gagal: email atau password salah',1);else{ADMIN=true;render()}};
   const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();try{
     const v=await readForm(sf,window._sf,S());const np=v.newPassword;delete v.newPassword;
