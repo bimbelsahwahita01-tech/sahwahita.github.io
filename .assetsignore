@@ -9,3 +9,4 @@ netlify
 node_modules
 worker.js
 wrangler.jsonc
+
