@@ -594,7 +594,7 @@ const logoHTML=()=>`<img src="${S().logo||DEFAULT_LOGO}" alt="Logo">`+`<span>${e
 const menuItem=(c,t)=>{const k=t>4?[]:catKids(c.id);
   if(!k.length)return `<a class="dleaf" href="#/kategori/${c.id}">${esc(c.name)}</a>`;
   return `<div class="dsub"><div class="dsr"><a href="#/kategori/${c.id}">${esc(c.name)}</a><button class="dst" type="button" data-dsub aria-label="Buka sub-menu">›</button></div><div class="dsm">${k.map(x=>menuItem(x,t+1)).join('')}</div></div>`};
-const homeItems=(k,t,d,href,cls)=>!DB[k].length?'':`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div>${DB[k].length?`<div class="grid g3">${DB[k].slice(0,3).map(x=>`<a class="card art" href="${href}">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span>`:''}</div><h3>${esc(x.title)}</h3><small>${x.price?esc(x.price):(x.date?fdate(x.date):'')}</small></div></a>`).join('')}</div>`:'<div class="empty">Segera hadir.</div>'}</div></section>`;
+const homeItems=(k,t,d,href,cls)=>{const a=newsOf(k,t).slice(0,3);return !a.length?'':`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div><div class="grid g3">${a.map(artCard).join('')}</div></div></section>`};
 const newsOf=(sec,label)=>DB.articles.filter(x=>x.section?x.section===sec:(x.cat||'').toLowerCase().includes(label.toLowerCase()));
 const newsBlock=(sec,label)=>{const a=newsOf(sec,label);return `<div class="wrap page" style="padding-top:0"><h2 style="margin-top:8px">Berita ${label}</h2>${a.length?`<div class="grid g3" style="margin-top:14px">${a.map(artCard).join('')}</div>`:`<div class="empty" style="margin-top:14px">Belum ada berita ${label}.</div>`}</div>`};
 const appBtn=(key,label)=>{const u=extUrl(key);return u?`<p style="margin:18px 0 0"><a class="btn accent" href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a></p>`:''};
@@ -653,10 +653,11 @@ home(){
     ${lnk('Produk','#/produk-digital','<b>Produk Digital</b><span>E-book, modul PDF, dan paket latihan</span>','card')}
     ${lnk('Pendidikan','#/pendidikan','<b>Pendidikan</b><span>Program dan layanan pendidikan</span>','card')}
     ${lnk('Diklat','#/diklat','<b>Diklat</b><span>Pendidikan dan pelatihan berkualitas</span>','card')}</div></div></section>
-  ${homeItems('produk','Produk Digital','E-book, modul, dan paket latihan siap pakai','#/produk-digital','alt')}
+  ${homeItems('bimbel','Bimbel','Tryout CAT, bank soal, materi, dan event','#/bimbel','alt')}
+  ${homeItems('produk','Produk Digital','E-book, modul, dan paket latihan siap pakai','#/produk-digital','')}
   ${homeItems('pendidikan','Pendidikan','Program dan layanan pendidikan terbaru','#/pendidikan','alt')}
   ${homeItems('diklat','Diklat','Program pendidikan dan pelatihan terbaru','#/diklat','')}
-  <section class="s alt"><div class="wrap"><div class="sh"><div><h2>Berita Terbaru</h2><p>Informasi terbaru seputar Bimbel, Produk Digital, dan Diklat</p></div><a class="btn ghost sm" href="#/berita">Lihat semua</a></div>
+  <section class="s alt"><div class="wrap"><div class="sh"><div><h2>Berita Terbaru</h2><p>Informasi terbaru seputar Bimbel, Produk Digital, Pendidikan, dan Diklat</p></div><a class="btn ghost sm" href="#/berita">Lihat semua</a></div>
     ${ar.length?`<div class="grid g3">${ar.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div></section>
   <section class="s"><div class="wrap grid g3">
     <div class="card feat"><div class="ic">⏱</div><h3>Simulasi CAT</h3><p>Timer, navigasi nomor soal, dan penanda ragu-ragu seperti ujian berbasis komputer.</p></div>
