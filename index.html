@@ -611,7 +611,7 @@ function shell(){
   $('#foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><div class="brand" style="color:#fff;margin-bottom:10px">${logoHTML()}</div><p style="font-size:15px">${esc(s.tagline)}</p>${wa}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${s.tiktok?`<a href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`:''}${s.youtube?`<a href="${esc(s.youtube)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>
    <div><h4>Navigasi</h4><a href="#/">Home</a>${lnk('Bimbel','#/bimbel','Bimbel')}${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat')}<a href="#/berita">Berita</a></div>
-   <div><h4>Lainnya</h4><a href="#/faq">FAQ</a><a href="#/tentang">Tentang Kami</a><a href="#/privasi">Kebijakan Privasi</a></div>
+   <div><h4>Lainnya</h4><a href="#/faq">FAQ</a><a href="/tentang">Tentang Kami</a><a href="/kontak">Kontak</a><a href="/privasi">Kebijakan Privasi</a></div>
   </div><div class="dis"><p>${esc(s.disclaimer)}</p>© ${new Date().getFullYear()} ${esc(s.siteName)}. All Rights Reserved.</div></div>`;
 }
 
