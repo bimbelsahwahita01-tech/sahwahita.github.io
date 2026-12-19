@@ -610,12 +610,13 @@ const logoHTML=()=>`<img src="${S().logo||DEFAULT_LOGO}" alt="Logo">`+`<span>${e
 const menuItem=(c,t)=>{const k=t>4?[]:catKids(c.id);
   if(!k.length)return `<a class="dleaf" href="#/kategori/${c.id}">${esc(c.name)}</a>`;
   return `<div class="dsub"><div class="dsr"><a href="#/kategori/${c.id}">${esc(c.name)}</a><button class="dst" type="button" data-dsub aria-label="Buka sub-menu">›</button></div><div class="dsm">${k.map(x=>menuItem(x,t+1)).join('')}</div></div>`};
-const homeItems=(k,t,d,href,cls)=>{const a=newsOf(k,t).slice(0,3);return !a.length?'':`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div><div class="grid g3">${a.map(artCard).join('')}</div></div></section>`};
+const homeItems=(k,t,d,href,cls)=>{const a=newsOf(k,t).slice(0,3);return !a.length?'':`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${DISP[t]||t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div><div class="grid g3">${a.map(artCard).join('')}</div></div></section>`};
 const newsOf=(sec,label)=>DB.articles.filter(x=>x.section?x.section===sec:(x.cat||'').toLowerCase().includes(label.toLowerCase()));
 const TK_IC={
 youtube:'<svg class="tkic" viewBox="0 0 24 24" aria-label="YouTube" role="img"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#f00"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#fff"/></svg>',
 tiktok:'<svg class="tkic" viewBox="0 0 24 24" aria-label="TikTok" role="img"><rect width="24" height="24" rx="5" fill="#000"/><path transform="translate(5 5) scale(.58)" fill="#fff" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'};
-const VID_KAT={bimbel:'Bimbel',produk:'Produk Digital',pendidikan:'Pendidikan',diklat:'Diklat'};
+const DISP={Bimbel:'Bimbel Online',Diklat:'Diklat Online'};
+const VID_KAT={bimbel:'Bimbel Online',produk:'Produk Digital',pendidikan:'Pendidikan',diklat:'Diklat Online'};
 const VID_JENIS={tutorial:'Tutorial',promosi:'Promosi',informasi:'Informasi'};
 function parseVideo(u){
   u=String(u||'').trim();if(!u)return null;
@@ -629,31 +630,31 @@ function parseVideo(u){
 }
 const videoCard=v=>{const p=parseVideo(v.url)||{type:'youtube',thumb:''};
   return `<a class="card vc" href="#/video/${v.id}"><div class="vth" style="${p.thumb?`background-image:url('${esc(p.thumb)}')`:''}"><span class="vp">${p.type==='tiktok'?'TikTok':'YouTube'}</span></div><div class="vb"><div><span class="tag ${v.type==='promosi'?'prem':''}">${esc(VID_JENIS[v.type]||'Video')}</span> <span class="tag">${esc(VID_KAT[v.section]||'Umum')}</span></div><h3>${esc(v.title)}</h3><small>${fdate(v.date)}</small></div></a>`};
-const videoBlock=(sec,label)=>{const a=(DB.videos||[]).filter(x=>x.section===sec);return !a.length?'':`<div class="wrap page" style="padding-top:0"><div class="sh"><div><h2 style="margin-top:8px">Video ${label}</h2></div><a class="btn ghost sm" href="#/video/${sec}">Lihat semua</a></div><div class="grid g3" style="margin-top:14px">${a.slice(0,6).map(videoCard).join('')}</div></div>`};
+const videoBlock=(sec,label)=>{const a=(DB.videos||[]).filter(x=>x.section===sec);return !a.length?'':`<div class="wrap page" style="padding-top:0"><div class="sh"><div><h2 style="margin-top:8px">Video ${DISP[label]||label}</h2></div><a class="btn ghost sm" href="#/video/${sec}">Lihat semua</a></div><div class="grid g3" style="margin-top:14px">${a.slice(0,6).map(videoCard).join('')}</div></div>`};
 const homeVideos=()=>{const a=(DB.videos||[]).slice(0,3);return !a.length?'':`<section class="s"><div class="wrap"><div class="sh"><div><h2>Video Terbaru</h2><p>Tutorial dan promosi seputar Bimbel, Produk Digital, Pendidikan, dan Diklat</p></div><a class="btn ghost sm" href="#/video">Lihat semua</a></div><div class="grid g3">${a.map(videoCard).join('')}</div></div></section>`};
 const newsBlock=(sec,label)=>{const a=newsOf(sec,label);return `<div class="wrap page" style="padding-top:0"><h2 style="margin-top:8px">Berita ${label}</h2>${a.length?`<div class="grid g3" style="margin-top:14px">${a.map(artCard).join('')}</div>`:`<div class="empty" style="margin-top:14px">Belum ada berita ${label}.</div>`}</div>`};
 const appBtn=(key,label)=>{const u=extUrl(key);return u?`<p style="margin:18px 0 0"><a class="btn accent" href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a></p>`:''};
 function sectionPage(sec,title,sub,btnLabel,key){
   const n=newsBlock(sec,title);
-  return crumb(title)+`<div class="wrap page${n?' tight':''}"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(key,btnLabel)}${n?'':'<div class="empty" style="margin-top:24px">Belum ada berita '+title+'.</div>'}</div>`+n+videoBlock(sec,title);
+  return crumb(DISP[title]||title)+`<div class="wrap page${n?' tight':''}"><h1>${DISP[title]||title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(key,btnLabel)}${n?'':'<div class="empty" style="margin-top:24px">Belum ada berita '+title+'.</div>'}</div>`+n+videoBlock(sec,title);
 }
 function itemPage(k,title,sub,soon,btn,wa){
   const arr=DB[k];
   const card=x=>`<div class="card art">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span> `:''}${x.date?`<span class="tag">${fdate(x.date)}${x.place?' · '+esc(x.place):''}</span>`:''}</div><h3>${esc(x.title)}</h3>${x.price?`<div><b style="color:var(--brand);font-size:18px">${esc(x.price)}</b>${x.oldPrice?` <s style="color:var(--muted)">${esc(x.oldPrice)}</s>`:''}</div>`:''}<div>${para(x.desc)}</div><div class="row">${x.file?`<a class="btn sm" href="${x.file}" download="${esc(x.fileName||'produk')}">⬇ Unduh</a>`:''}<a class="btn sm accent" href="${x.link?esc(x.link):waLink(wa+': '+x.title)}" target="_blank" rel="noopener">${btn}</a></div></div></div>`;
-  return crumb(title)+`<div class="wrap page tight"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(k[0].toUpperCase()+k.slice(1),'Buka Aplikasi '+title)}</div>`+newsBlock(k,title)+videoBlock(k,title);
+  return crumb(DISP[title]||title)+`<div class="wrap page tight"><h1>${DISP[title]||title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(k[0].toUpperCase()+k.slice(1),'Buka Aplikasi '+title)}</div>`+newsBlock(k,title)+videoBlock(k,title);
 }
 function shell(){
   $('#brand').innerHTML=logoHTML();
   const roots=catRoots();
   $('#nav').innerHTML=`<a href="#/">Home</a>
-  <div class="dd"><a class="ddl" href="#/bimbel">Bimbel</a><button class="ddb ddc" type="button" aria-label="Buka submenu Bimbel">▾</button><div class="ddm">
+  <div class="dd"><a class="ddl" href="#/bimbel">Bimbel Online</a><button class="ddb ddc" type="button" aria-label="Buka submenu Bimbel">▾</button><div class="ddm">
     <a href="${esc(extUrl('Bimbel'))}" target="_blank" rel="noopener"><b>CAT Simulasi</b></a><a class="dhijau" href="#/harga">Paket Harga</a></div></div>
-  ${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat')}<a href="#/berita">Berita</a><a href="#/video">Video</a>`;
+  ${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat Online')}<a href="#/berita">Berita</a><a href="#/video">Video</a>`;
   const s=S();
   const wa=s.whatsapp?`<a href="https://wa.me/${waNum(s.whatsapp)}" target="_blank" rel="noopener">WhatsApp: ${esc(s.whatsapp)}</a>`:'';
   $('#foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><div class="brand" style="color:#fff;margin-bottom:10px">${logoHTML()}</div><p style="font-size:15px">${esc(s.tagline)}</p>${wa}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${s.tiktok?`<a href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`:''}${s.youtube?`<a href="${esc(s.youtube)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>
-   <div><h4>Navigasi</h4><a href="#/">Home</a>${lnk('Bimbel','#/bimbel','Bimbel')}${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat')}<a href="#/berita">Berita</a><a href="#/video">Video</a></div>
+   <div><h4>Navigasi</h4><a href="#/">Home</a>${lnk('Bimbel','#/bimbel','Bimbel Online')}${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat Online')}<a href="#/berita">Berita</a><a href="#/video">Video</a></div>
    <div><h4>Lainnya</h4><a href="#/faq">FAQ</a><a href="/tentang">Tentang Kami</a><a href="/kontak">Kontak</a><a href="/privasi">Kebijakan Privasi</a></div>
   </div><div class="dis"><p>${esc(s.disclaimer)}</p>© ${new Date().getFullYear()} ${esc(s.siteName)}. All Rights Reserved.</div></div>`;
 }
@@ -685,10 +686,10 @@ home(){
      <div class="mo"><i>A</i>Boros</div><div class="mo on"><i>B</i>Tepat guna</div><div class="mo"><i>C</i>Lambat</div><div class="mo"><i>D</i>Rumit</div></div>
   </div></section>
   <section class="s" id="layanan"><div class="wrap"><div class="sh"><div><h2>Layanan Kami</h2><p>${esc(s.siteName)} hadir dengan empat layanan utama untuk mendukung kompetensi dan kesuksesan Anda</p></div></div><div class="grid g4 quick">
-    ${lnk('Bimbel','#/bimbel','<b>Bimbel</b><span>Tryout CAT, bank soal, materi, dan event</span>','card')}
+    ${lnk('Bimbel','#/bimbel','<b>Bimbel Online</b><span>Tryout CAT, bank soal, materi, dan event</span>','card')}
     ${lnk('Produk','#/produk-digital','<b>Produk Digital</b><span>E-book, modul PDF, dan paket latihan</span>','card')}
     ${lnk('Pendidikan','#/pendidikan','<b>Pendidikan</b><span>Program dan layanan pendidikan</span>','card')}
-    ${lnk('Diklat','#/diklat','<b>Diklat</b><span>Pendidikan dan pelatihan berkualitas</span>','card')}</div></div></section>
+    ${lnk('Diklat','#/diklat','<b>Diklat Online</b><span>Pendidikan dan pelatihan berkualitas</span>','card')}</div></div></section>
   ${homeItems('bimbel','Bimbel','Tryout CAT, bank soal, materi, dan event','#/bimbel','alt')}
   ${homeItems('produk','Produk Digital','E-book, modul, dan paket latihan siap pakai','#/produk-digital','')}
   ${homeItems('pendidikan','Pendidikan','Program dan layanan pendidikan terbaru','#/pendidikan','alt')}
