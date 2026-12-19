@@ -414,7 +414,7 @@ const artBody=t=>{
   });
   return out};
 const fdate=d=>{try{return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d||''}};
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'})}catch(e){const d=new Date(Date.now()+8*3600000);return d.toISOString().slice(0,10)}};
 const LET='ABCDE';
 /* ===== Penilaian SKD: TWK & TIU benar = 5 poin; TKP poin 1-5 per opsi; Passing Grade per sub tes ===== */
 const PG={TWK:65,TIU:80,TKP:166},PB=5;
@@ -636,18 +636,11 @@ home(){
   const s=S(),roots=catRoots(),pk=DB.packages.slice(0,6),ar=DB.articles.slice(0,3);
   const custom=String(s.ticker||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
   const cut=(t,n=64)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1).trim()+'…':t};
-  const auto=[];
-  auto.push(['Bimbel: Latihan tryout CAT, materi, dan event untuk persiapan seleksi','#/bimbel']);
-  auto.push(['Bimbel: Buka CAT Simulasi dan lihat Paket Harga','#/harga']);
-  DB.events.slice(0,1).forEach(e=>auto.push(['Event: '+cut(e.title),'#/event']));
-  const pushMenu=(k,label,href,fallback)=>{const a=(DB[k]||[]).slice(0,2);if(a.length)a.forEach(x=>auto.push([label+': '+cut(x.title)+(x.price?' ('+x.price+')':''),href]));else auto.push([label+': '+fallback,href])};
-  pushMenu('produk','Produk Digital','#/produk-digital','E-book, modul PDF, bank soal, dan paket latihan');
-  pushMenu('pendidikan','Pendidikan','#/pendidikan','Layanan pendidikan untuk meningkatkan pengetahuan dan keterampilan');
-  pushMenu('diklat','Diklat','#/diklat','Pendidikan dan pelatihan untuk pengembangan kompetensi');
-  if(DB.articles.length)DB.articles.slice(0,2).forEach(a=>auto.push(['Berita: '+cut(a.title),'#/berita/'+a.id]));else auto.push(['Berita: Informasi dan kabar terbaru '+s.siteName,'#/berita']);
+  const auto=DB.articles.filter(a=>String(a.date||'').slice(0,10)===today()).slice(0,8).map(a=>['Berita Hari Ini: '+cut(a.title,90),'#/berita/'+a.id]);
   const tk=custom.length?custom.map(t=>[t,'']):auto;
   const tkItem=([t,h])=>h?`<a href="${h}"><span>${esc(t)}</span></a>`:`<span>${esc(t)}</span>`;
-  const tkHTML=(tk.length&&tk[0][0]!=='-')?`<div class="ticker" aria-label="Pengumuman"><div class="ticker-track" style="--tick-dur:${Math.max(25,tk.map(x=>x[0]).join('').length*.32)}s">${[0,1].map(()=>tk.map(tkItem).join('')).join('')}</div></div>`:'';
+  let fill=tk.slice();while(fill.length&&fill.map(x=>x[0]).join('').length<220)fill=fill.concat(tk);
+  const tkHTML=(tk.length&&tk[0][0]!=='-')?`<div class="ticker" aria-label="Pengumuman"><div class="ticker-track" style="--tick-dur:${Math.max(25,tk.map(x=>x[0]).join('').length*.32)}s">${[0,1].map(()=>fill.map(tkItem).join('')).join('')}</div></div>`:'';
   const heroStyle=s.heroBg?` style="--hero-photo:url('${String(s.heroBg).replace(/'/g,'%27')}')"`:'';
   return tkHTML+`<section class="hero"${heroStyle}><div class="wrap"><div>
     <span class="badge">${esc(s.heroBadge)}</span><h1>${esc(s.heroTitle)}</h1><p class="sub">${esc(s.heroSub)}</p>
@@ -970,7 +963,7 @@ function parseBulk(txt){
 const toBulk=qs=>qs.map(q=>[q.q,...q.opts.map((o,i)=>o?`${LET[i]}. ${o}`:null).filter(Boolean),`Jawaban: ${LET[q.ans]}`,Array.isArray(q.pts)?`Poin: ${q.pts.map((v,i)=>LET[i]+'='+v).join(',')}`:null,q.sec?`Bagian: ${q.sec}`:null,q.expl?`Pembahasan: ${q.expl}`:null].filter(Boolean).join('\n')).join('\n\n');
 function settingsView(){
   const f=[{name:'siteName',label:'Nama website',req:1},{name:'tagline',label:'Tagline'},{name:'logo',label:'Logo (opsional)',type:'image'},
-   {name:'heroBadge',label:'Beranda: label kecil'},{name:'heroTitle',label:'Beranda: judul besar'},{name:'heroSub',label:'Beranda: sub judul',type:'textarea',rows:3},{name:'heroBtn',label:'Beranda: teks tombol'},{name:'heroBg',label:'Beranda: gambar latar hero (opsional)',type:'image'},{name:'ticker',label:'Beranda: teks berjalan (satu baris = satu pengumuman)',type:'textarea',rows:4,hint:'Kosongkan agar otomatis mengikuti isi menu (Bimbel, Produk Digital, Pendidikan, Diklat, Berita) dan bisa diklik. Isi satu tanda minus (-) untuk menyembunyikan teks berjalan.'},{name:'bimbelSub',label:'Halaman Bimbel: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'produkSub',label:'Halaman Produk Digital: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'urlBimbel',label:'Link menu Bimbel (aplikasi CAT)',ph:'https://cat.sahwahita.com',hint:'Kosongkan untuk memakai cat.sahwahita.com.'},{name:'urlProduk',label:'Link menu Produk Digital (aplikasi produk)',ph:'https://',hint:'Isi jika menu mau dihubungkan ke aplikasi lain. Kosongkan untuk memakai halaman bawaan.'},{name:'urlPendidikan',label:'Link menu Pendidikan (aplikasi pendidikan)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'urlDiklat',label:'Link menu Diklat (aplikasi diklat)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'pendidikanSub',label:'Halaman Pendidikan: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'diklatSub',label:'Halaman Diklat: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},
+   {name:'heroBadge',label:'Beranda: label kecil'},{name:'heroTitle',label:'Beranda: judul besar'},{name:'heroSub',label:'Beranda: sub judul',type:'textarea',rows:3},{name:'heroBtn',label:'Beranda: teks tombol'},{name:'heroBg',label:'Beranda: gambar latar hero (opsional)',type:'image'},{name:'ticker',label:'Beranda: teks berjalan (satu baris = satu pengumuman)',type:'textarea',rows:4,hint:'Kosongkan agar otomatis menampilkan berita yang diunggah hari ini (bisa diklik; jika tidak ada berita hari ini, teks berjalan tersembunyi). Isi satu tanda minus (-) untuk menyembunyikan teks berjalan.'},{name:'bimbelSub',label:'Halaman Bimbel: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'produkSub',label:'Halaman Produk Digital: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'urlBimbel',label:'Link menu Bimbel (aplikasi CAT)',ph:'https://cat.sahwahita.com',hint:'Kosongkan untuk memakai cat.sahwahita.com.'},{name:'urlProduk',label:'Link menu Produk Digital (aplikasi produk)',ph:'https://',hint:'Isi jika menu mau dihubungkan ke aplikasi lain. Kosongkan untuk memakai halaman bawaan.'},{name:'urlPendidikan',label:'Link menu Pendidikan (aplikasi pendidikan)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'urlDiklat',label:'Link menu Diklat (aplikasi diklat)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'pendidikanSub',label:'Halaman Pendidikan: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'diklatSub',label:'Halaman Diklat: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},
    {name:'whatsapp',label:'Nomor WhatsApp',hint:'Contoh 081234567890 atau 6281234567890'},{name:'email',label:'Email'},{name:'instagram',label:'Tautan Instagram'},{name:'tiktok',label:'Tautan TikTok'},{name:'youtube',label:'Tautan YouTube'},
    {name:'about',label:'Halaman Tentang Kami',type:'textarea',rows:6},{name:'petunjuk',label:'Halaman Petunjuk',type:'textarea',rows:6},{name:'disclaimer',label:'Disclaimer footer',type:'textarea',rows:3},
    {name:'newPassword',label:'Password admin baru',type:'password',hint:'Kosongkan jika tidak ingin mengganti (minimal 6 karakter). Password login admin diatur lewat Supabase Auth.'}];
