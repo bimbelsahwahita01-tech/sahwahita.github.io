@@ -40,6 +40,9 @@ p{margin:0 0 1em}
 .btn.ghost.on{background:#fff4e6;border-color:var(--accent);color:#9a5b12}
 .btn.accent{background:var(--accent);color:#1d1503}
 .btn.accent:hover{background:#dbb73d}
+.btn.hijau{background:#16a34a;color:#fff}.btn.hijau:hover{background:#15803d}
+.btn.kuning{background:#facc15;color:#2b2000}.btn.kuning:hover{background:#eab308}
+.btn.merah{background:#dc2626;color:#fff}.btn.merah:hover{background:#b91c1c}
 .btn.danger{background:var(--bad)}
 .btn.danger:hover{background:#b93a4b}
 .btn.full{width:100%}
@@ -462,7 +465,12 @@ async function loadData(){
   susunBankSoal();
   tambahHarga();
 }
+const hargaWarna=p=>/pppk/i.test(p.name)?'merah':/kedinasan|sekdin/i.test(p.name)?'kuning':/cpns/i.test(p.name)?'hijau':(p.highlight?'accent':'');
 function tambahHarga(){
+  if(!DB.settings.hargaV4){
+    DB.prices.forEach(p=>{if(/cpns/i.test(p.name)&&!(p.features||[]).length)p.features=['Di-joinkan ke grup reguler','Dipandu sampai lulus!']});
+    DB.settings.hargaV4=true;
+  }
   if(DB.settings.hargaV3)return;
   const ada=id=>DB.prices.some(p=>p.id===id);
   if(!ada('p-kedinasan'))DB.prices.push({id:'p-kedinasan',name:'Paket Soal Sekolah Kedinasan',oldPrice:'IDR 3.000.000,-',price:'IDR 1.500.000,-',period:'Sekali bayar',features:['Akses bank soal SKD & SKB Sekolah Kedinasan','Simulasi CAT dengan timer','Skor otomatis & pembahasan','Update soal berkala'],highlight:false});
@@ -662,7 +670,7 @@ event(){
   return crumb('Event')+`<div class="wrap page"><h1>Event</h1>${DB.events.length?`<div class="grid g2">${DB.events.map(e=>`<div class="card art">${e.image?`<div class="ai" style="background-image:url('${e.image}')"></div>`:''}<div class="ab"><span class="tag">${fdate(e.date)}${e.place?' · '+esc(e.place):''}</span><h3>${esc(e.title)}</h3><div>${para(e.desc)}</div>${e.link?`<a class="btn sm" href="${esc(e.link)}" target="_blank" rel="noopener" style="align-self:flex-start">Selengkapnya</a>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Belum ada event.</div>'}</div>`;
 },
 harga(){
-  return crumb('Paket Harga')+`<div class="wrap page"><h1>Paket Harga</h1><p style="color:var(--muted)">Pilih paket yang sesuai kebutuhan latihan Anda.</p>${DB.prices.length?`<div class="grid g3" style="margin-top:24px">${DB.prices.map(p=>`<div class="card price ${p.highlight?'hl':''}"><h3>${esc(p.name)}</h3>${p.oldPrice?`<s class="old">${esc(p.oldPrice)}</s>`:''}<div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${p.highlight?'accent':''}" target="_blank" href="${waLink('Halo '+S().siteName+', saya ingin memilih paket '+p.name)}">Pilih paket</a></div>`).join('')}</div>`:'<div class="empty">Belum ada paket harga.</div>'}</div>`;
+  return crumb('Paket Harga')+`<div class="wrap page"><h1>Paket Harga</h1><p style="color:var(--muted)">Pilih paket yang sesuai kebutuhan latihan Anda.</p>${DB.prices.length?`<div class="grid g3" style="margin-top:24px">${DB.prices.map(p=>`<div class="card price ${p.highlight?'hl':''}"><h3>${esc(p.name)}</h3>${p.oldPrice?`<s class="old">${esc(p.oldPrice)}</s>`:''}<div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${hargaWarna(p)}" target="_blank" href="${waLink('Halo '+S().siteName+', saya ingin memilih paket '+p.name)}">Pilih paket</a></div>`).join('')}</div>`:'<div class="empty">Belum ada paket harga.</div>'}</div>`;
 },
 privasi(){const s=S(),n=esc(s.siteName);
   const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
