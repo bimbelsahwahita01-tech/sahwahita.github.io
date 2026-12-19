@@ -146,6 +146,7 @@ section.s.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px
 .crumb{font-size:14px;color:var(--muted);margin:26px 0 16px}
 .crumb a{color:var(--muted)}
 .page{padding-bottom:60px;min-height:55vh}
+.page.tight{min-height:0;padding-bottom:24px}
 .page h1{font-size:32px}
 .prose{max-width:760px;font-size:17px}
 .prose img.cover{width:100%;border-radius:14px;margin-bottom:20px}
@@ -591,12 +592,12 @@ const newsBlock=(sec,label)=>{const a=newsOf(sec,label);return a.length?`<div cl
 const appBtn=(key,label)=>{const u=extUrl(key);return u?`<p style="margin:18px 0 0"><a class="btn accent" href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a></p>`:''};
 function sectionPage(sec,title,sub,btnLabel,key){
   const n=newsBlock(sec,title);
-  return crumb(title)+`<div class="wrap page"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(key,btnLabel)}${n?'':'<div class="empty" style="margin-top:24px">Belum ada berita '+title+'.</div>'}</div>`+n;
+  return crumb(title)+`<div class="wrap page${n?' tight':''}"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(key,btnLabel)}${n?'':'<div class="empty" style="margin-top:24px">Belum ada berita '+title+'.</div>'}</div>`+n;
 }
 function itemPage(k,title,sub,soon,btn,wa){
   const arr=DB[k];
   const card=x=>`<div class="card art">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span> `:''}${x.date?`<span class="tag">${fdate(x.date)}${x.place?' · '+esc(x.place):''}</span>`:''}</div><h3>${esc(x.title)}</h3>${x.price?`<div><b style="color:var(--brand);font-size:18px">${esc(x.price)}</b>${x.oldPrice?` <s style="color:var(--muted)">${esc(x.oldPrice)}</s>`:''}</div>`:''}<div>${para(x.desc)}</div><div class="row">${x.file?`<a class="btn sm" href="${x.file}" download="${esc(x.fileName||'produk')}">⬇ Unduh</a>`:''}<a class="btn sm accent" href="${x.link?esc(x.link):waLink(wa+': '+x.title)}" target="_blank" rel="noopener">${btn}</a></div></div></div>`;
-  return crumb(title)+`<div class="wrap page"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(k[0].toUpperCase()+k.slice(1),'Buka Aplikasi '+title)}${arr.length?`<div class="grid g2" style="margin-top:24px">${arr.map(card).join('')}</div>`:newsOf(k,title).length?'':`<div class="empty" style="margin-top:24px"><b style="display:block;color:var(--brand);font-size:18px;margin-bottom:6px">Segera hadir</b>${soon} Ingin tahu lebih awal?<div style="margin-top:14px"><a class="btn accent" target="_blank" rel="noopener" href="${waLink(wa)}">Tanya via WhatsApp</a></div></div>`}</div>`+newsBlock(k,title);
+  return crumb(title)+`<div class="wrap page${newsOf(k,title).length?' tight':''}"><h1>${title}</h1><p style="color:var(--muted)">${sub}</p>${appBtn(k[0].toUpperCase()+k.slice(1),'Buka Aplikasi '+title)}${arr.length?`<div class="grid g2" style="margin-top:24px">${arr.map(card).join('')}</div>`:newsOf(k,title).length?'':`<div class="empty" style="margin-top:24px"><b style="display:block;color:var(--brand);font-size:18px;margin-bottom:6px">Segera hadir</b>${soon} Ingin tahu lebih awal?<div style="margin-top:14px"><a class="btn accent" target="_blank" rel="noopener" href="${waLink(wa)}">Tanya via WhatsApp</a></div></div>`}</div>`+newsBlock(k,title);
 }
 function shell(){
   $('#brand').innerHTML=logoHTML();
