@@ -692,10 +692,10 @@ home(){
   let fill=tk.slice();while(fill.length&&fill.map(x=>x[0]).join('').length<220)fill=fill.concat(tk);
   const tkHTML=(tk.length&&tk[0][0]!=='-')?`<div class="ticker" aria-label="Pengumuman"><div class="ticker-track" style="--tick-dur:${Math.max(25,tk.map(x=>x[0]).join('').length*.32)}s">${[0,1].map(()=>fill.map(tkItem).join('')).join('')}</div></div>`:'';
   const heroStyle=s.heroBg?` style="--hero-photo:url('${String(s.heroBg).replace(/'/g,'%27')}')"`:'';
-  return tkHTML+`<section class="hero"${heroStyle}><div class="wrap"><div>
+  return tkHTML+`<section class="hero"${heroStyle}><div class="wrap" style="grid-template-columns:1fr"><div>
     <span class="badge">${esc(s.heroBadge)}</span><h1>${esc(s.heroTitle)}</h1><p class="sub">${esc(s.heroSub)}</p>
     <div class="cta"><a class="btn accent" href="#bank" onclick="document.getElementById('layanan').scrollIntoView();return false">${esc(s.heroBtn)}</a><a class="btn" style="background:rgba(255,255,255,.15)" href="#/harga">Lihat Paket Harga</a></div></div>
-    <div class="herologo"><img src="${s.logo||DEFAULT_LOGO}" alt=""></div><div class="mock"><div class="mh"><span>Soal 12 / 110</span><b>01:24:10</b></div><div class="mq">Sinonim kata "efisien" adalah...</div>
+    <div class="mock"><div class="mh"><span>Soal 12 / 110</span><b>01:24:10</b></div><div class="mq">Sinonim kata "efisien" adalah...</div>
      <div class="mo"><i>A</i>Boros</div><div class="mo on"><i>B</i>Tepat guna</div><div class="mo"><i>C</i>Lambat</div><div class="mo"><i>D</i>Rumit</div></div>
   </div></section>
   <section class="s" id="layanan"><div class="wrap"><div class="sh"><div><h2>Layanan Kami</h2><p>${esc(s.siteName)} hadir dengan empat layanan utama untuk mendukung kompetensi dan kesuksesan Anda</p></div></div><div class="grid g4 quick">
