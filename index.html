@@ -385,7 +385,9 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .svc .svi{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1f4d,#1b3b86);background-size:cover;background-position:center}
 .svc .svi svg{width:56px;height:56px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .svc .svt{display:block;padding:14px 18px;color:var(--brand);font-weight:700;font-size:17px}
-.hero .wrap>div:first-child{max-width:660px}
+.hero .wrap>div:first-child{max-width:min(660px,52%)}
+.hero.hasphoto p.sub{font-size:clamp(14px,1.6vw,18px);max-width:100%}
+@media(max-width:900px){.hero .wrap>div:first-child{max-width:100%}}
 .hero.hasphoto{background:var(--hero-photo) center/cover no-repeat,#071533;min-height:min(42vw,620px);display:flex;align-items:center}
 .hero.hasphoto:before,.hero.hasphoto:after{display:none}
 .hero.hasphoto .wrap{width:100%}
