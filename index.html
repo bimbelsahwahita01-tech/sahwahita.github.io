@@ -587,8 +587,9 @@ const logoHTML=()=>`<img src="${S().logo||DEFAULT_LOGO}" alt="Logo">`+`<span>${e
 const menuItem=(c,t)=>{const k=t>4?[]:catKids(c.id);
   if(!k.length)return `<a class="dleaf" href="#/kategori/${c.id}">${esc(c.name)}</a>`;
   return `<div class="dsub"><div class="dsr"><a href="#/kategori/${c.id}">${esc(c.name)}</a><button class="dst" type="button" data-dsub aria-label="Buka sub-menu">›</button></div><div class="dsm">${k.map(x=>menuItem(x,t+1)).join('')}</div></div>`};
-const homeItems=(k,t,d,href,cls)=>`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div>${DB[k].length?`<div class="grid g3">${DB[k].slice(0,3).map(x=>`<a class="card art" href="${href}">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span>`:''}</div><h3>${esc(x.title)}</h3><small>${x.price?esc(x.price):(x.date?fdate(x.date):'')}</small></div></a>`).join('')}</div>`:'<div class="empty">Segera hadir.</div>'}</div></section>`;
-const newsBlock=(sec,label)=>{const a=DB.articles.filter(x=>x.section===sec);return a.length?`<div class="wrap page" style="padding-top:0"><h2 style="margin-top:8px">Berita ${label}</h2><div class="grid g3" style="margin-top:14px">${a.map(artCard).join('')}</div></div>`:''};
+const homeItems=(k,t,d,href,cls)=>!DB[k].length?'':`<section class="s ${cls}"><div class="wrap"><div class="sh"><div><h2>${t}</h2><p>${d}</p></div><a class="btn ghost sm" href="${href}">Lihat semua</a></div>${DB[k].length?`<div class="grid g3">${DB[k].slice(0,3).map(x=>`<a class="card art" href="${href}">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span>`:''}</div><h3>${esc(x.title)}</h3><small>${x.price?esc(x.price):(x.date?fdate(x.date):'')}</small></div></a>`).join('')}</div>`:'<div class="empty">Segera hadir.</div>'}</div></section>`;
+const newsOf=(sec,label)=>DB.articles.filter(x=>x.section?x.section===sec:(x.cat||'').toLowerCase().includes(label.toLowerCase()));
+const newsBlock=(sec,label)=>{const a=newsOf(sec,label);return a.length?`<div class="wrap page" style="padding-top:0"><h2 style="margin-top:8px">Berita ${label}</h2><div class="grid g3" style="margin-top:14px">${a.map(artCard).join('')}</div></div>`:''};
 function itemPage(k,title,sub,soon,btn,wa){
   const arr=DB[k];
   const card=x=>`<div class="card art">${x.image?`<div class="ai" style="background-image:url('${x.image}')"></div>`:''}<div class="ab"><div>${x.cat?`<span class="tag">${esc(x.cat)}</span> `:''}${x.date?`<span class="tag">${fdate(x.date)}${x.place?' · '+esc(x.place):''}</span>`:''}</div><h3>${esc(x.title)}</h3>${x.price?`<div><b style="color:var(--brand);font-size:18px">${esc(x.price)}</b>${x.oldPrice?` <s style="color:var(--muted)">${esc(x.oldPrice)}</s>`:''}</div>`:''}<div>${para(x.desc)}</div><div class="row">${x.file?`<a class="btn sm" href="${x.file}" download="${esc(x.fileName||'produk')}">⬇ Unduh</a>`:''}<a class="btn sm accent" href="${x.link?esc(x.link):waLink(wa+': '+x.title)}" target="_blank" rel="noopener">${btn}</a></div></div></div>`;
@@ -632,10 +633,6 @@ home(){
     ${lnk('Produk','#/produk-digital','<b>Produk Digital</b><span>E-book, modul PDF, dan paket latihan</span>','card')}
     ${lnk('Pendidikan','#/pendidikan','<b>Pendidikan</b><span>Program dan layanan pendidikan</span>','card')}
     ${lnk('Diklat','#/diklat','<b>Diklat</b><span>Pendidikan dan pelatihan berkualitas</span>','card')}</div></div></section>
-  <section class="s alt" id="bank"><div class="wrap"><div class="sh"><div><h2>Kategori Bank Soal</h2><p>Pilih kategori ujian yang ingin Anda pelajari</p></div></div>
-    ${roots.length?`<div class="grid g3">${roots.map(catCard).join('')}</div>`:'<div class="empty">Belum ada kategori. Tambahkan dari Panel Admin.</div>'}</div></section>
-  <section class="s"><div class="wrap"><div class="sh"><div><h2>Paket Tryout</h2><p>Latihan yang bisa langsung Anda kerjakan</p></div></div>
-    ${pk.length?`<div class="grid g3">${pk.map(pkgCard).join('')}</div>`:'<div class="empty">Belum ada paket soal.</div>'}</div></section>
   ${homeItems('produk','Produk Digital','E-book, modul, dan paket latihan siap pakai','#/produk-digital','alt')}
   ${homeItems('pendidikan','Pendidikan','Program dan layanan pendidikan terbaru','#/pendidikan','alt')}
   ${homeItems('diklat','Diklat','Program pendidikan dan pelatihan terbaru','#/diklat','')}
@@ -901,7 +898,8 @@ const CRUD={
   cols:[['Pertanyaan',x=>`<b>${esc(x.q)}</b>`],['Jawaban',x=>esc((x.a||'').slice(0,80))]],
   blank:()=>({q:'',a:''})}
 };
-const SIDE=[['dashboard','Dashboard'],...Object.entries(CRUD).map(([k,v])=>[k,v.label]),['settings','Pengaturan'],['backup','Backup & Restore']];
+const SIDE_HIDE=['categories','packages','produk','pendidikan','diklat','events','materi'];
+const SIDE=[['dashboard','Dashboard'],...Object.entries(CRUD).filter(([k])=>!SIDE_HIDE.includes(k)).map(([k,v])=>[k,v.label]),['settings','Pengaturan'],['backup','Backup & Restore']];
 
 function adminShell(active,inner){
   return `<div class="adm"><aside class="side"><div class="brand">${logoHTML()}</div>${SIDE.map(([k,l])=>`<a href="#/admin/${k}" class="${k===active?'on':''}">${esc(l)}</a>`).join('')}<hr><a href="#/" >← Lihat website</a><a href="#" data-logout>Keluar</a></aside><div class="main-a">${inner}</div></div>`;
@@ -913,7 +911,7 @@ function loginView(){
    <p style="text-align:center;margin:14px 0 0"><a href="#/">← Kembali ke website</a></p></form>`;
 }
 function dashView(){
-  const st=[['categories','Kategori',DB.categories.length],['packages','Paket soal',DB.packages.length],['questions','Total soal',DB.packages.reduce((a,p)=>a+p.questions.length,0),'packages'],['produk','Produk Digital',DB.produk.length],['pendidikan','Pendidikan',DB.pendidikan.length],['diklat','Diklat',DB.diklat.length],['articles','Berita',DB.articles.length],['materi','Materi',DB.materi.length],['events','Event',DB.events.length]];
+  const st=[['articles','Berita',DB.articles.length],['prices','Paket Harga',DB.prices.length],['faqs','FAQ',DB.faqs.length]];
   const size=(JSON.stringify(DB).length/1048576).toFixed(2);
   return adminShell('dashboard',`<div class="ah"><div><h1>Dashboard</h1><p>Kelola seluruh isi website ${esc(S().siteName)} dari sini.</p></div></div>
   <div class="dash">${st.map(s=>`<a class="card" href="#/admin/${s[3]||s[0]}"><b>${s[2]}</b>${s[1]}</a>`).join('')}</div>
