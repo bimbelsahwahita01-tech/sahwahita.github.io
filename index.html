@@ -386,6 +386,11 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .svc .svi svg{width:56px;height:56px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .svc .svt{display:block;padding:14px 18px;color:var(--brand);font-weight:700;font-size:17px}
 .hero .wrap>div:first-child{max-width:660px}
+.hero.hasphoto{background:var(--hero-photo) center/cover no-repeat,#071533;min-height:min(42vw,620px);display:flex;align-items:center}
+.hero.hasphoto:before,.hero.hasphoto:after{display:none}
+.hero.hasphoto .wrap{width:100%}
+.hero.hasphoto h1,.hero.hasphoto p.sub{text-shadow:0 2px 14px rgba(0,0,0,.5)}
+@media(max-width:900px){.hero.hasphoto{background:linear-gradient(rgba(5,14,40,.55),rgba(5,14,40,.55)),var(--hero-photo) center/cover no-repeat,#071533;min-height:0}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -692,8 +697,8 @@ home(){
   const tkItem=([t,h,ic])=>h?`<a href="${h}"><span>${TK_IC[ic]||''}${esc(t)}</span></a>`:`<span>${esc(t)}</span>`;
   let fill=tk.slice();while(fill.length&&fill.map(x=>x[0]).join('').length<220)fill=fill.concat(tk);
   const tkHTML=(tk.length&&tk[0][0]!=='-')?`<div class="ticker" aria-label="Pengumuman"><div class="ticker-track" style="--tick-dur:${Math.max(25,tk.map(x=>x[0]).join('').length*.32)}s">${[0,1].map(()=>fill.map(tkItem).join('')).join('')}</div></div>`:'';
-  const heroStyle=s.heroBg?` style="--hero-photo:url('${String(s.heroBg).replace(/'/g,'%27')}');--hero-shade:linear-gradient(90deg,rgba(7,21,51,.97) 0%,rgba(7,21,51,.82) 38%,rgba(7,21,51,0) 74%)"`:'';
-  return tkHTML+`<section class="hero"${heroStyle}><div class="wrap" style="grid-template-columns:1fr"><div>
+  const heroStyle=s.heroBg?` style="--hero-photo:url('${String(s.heroBg).replace(/'/g,'%27')}')"`:'';
+  return tkHTML+`<section class="hero${s.heroBg?' hasphoto':''}"${heroStyle}><div class="wrap" style="grid-template-columns:1fr"><div>
     <span class="badge">${esc(s.heroBadge)}</span><h1>${esc(s.heroTitle)}</h1><p class="sub">${esc(s.heroSub)}</p>
     <div class="cta"><a class="btn accent" href="#bank" onclick="document.getElementById('layanan').scrollIntoView();return false">${esc(s.heroBtn)}</a><a class="btn" style="background:rgba(255,255,255,.15)" href="#/harga">Lihat Paket Harga</a></div></div>
     <div class="mock"><div class="mh"><span>Soal 12 / 110</span><b>01:24:10</b></div><div class="mq">Sinonim kata "efisien" adalah...</div>
