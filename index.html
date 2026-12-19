@@ -467,23 +467,21 @@ async function loadData(){
 }
 const hargaWarna=p=>/pppk/i.test(p.name)?'merah':/kedinasan|sekdin/i.test(p.name)?'kuning':/cpns/i.test(p.name)?'hijau':(p.highlight?'accent':'');
 function tambahHarga(){
-  if(!DB.settings.hargaV4){
-    DB.prices.forEach(p=>{if(/cpns/i.test(p.name)&&!(p.features||[]).length)p.features=['Di-joinkan ke grup reguler','Dipandu sampai lulus!']});
-    DB.settings.hargaV4=true;
-  }
-  if(!DB.settings.hargaV5){
-    const A='Digabungkan ke grup WhatsApp & Telegram reguler',B='Semua latihan soal berbasis CAT seperti CAT BKN';
-    DB.prices.forEach(p=>{
-      if(/cpns/i.test(p.name))p.features=['Akses bank soal SKD & SKB CPNS','Simulasi CAT dengan timer','Skor otomatis & pembahasan','Update soal berkala',A,B,'Dipandu sampai lulus!'];
-      else if(/pppk|kedinasan|sekdin/i.test(p.name)){p.features=p.features||[];[A,B].forEach(x=>{if(!p.features.includes(x))p.features.push(x)})}
-    });
-    DB.settings.hargaV5=true;
-  }
-  if(DB.settings.hargaV3)return;
   const ada=id=>DB.prices.some(p=>p.id===id);
-  if(!ada('p-kedinasan'))DB.prices.push({id:'p-kedinasan',name:'Paket Soal Sekolah Kedinasan',oldPrice:'IDR 3.000.000,-',price:'IDR 1.500.000,-',period:'Sekali bayar',features:['Akses bank soal SKD & SKB Sekolah Kedinasan','Simulasi CAT dengan timer','Skor otomatis & pembahasan','Update soal berkala'],highlight:false});
-  if(!ada('p-pppk'))DB.prices.push({id:'p-pppk',name:'Paket Soal PPPK',oldPrice:'IDR 2.000.000,-',price:'IDR 1.000.000,-',period:'Sekali bayar',features:['Kompetensi Teknis (90 soal)','Kompetensi Manajerial (25 soal)','Kompetensi Sosial Kultural (20 soal)','Wawancara (10 soal)','Skor otomatis & pembahasan'],highlight:false});
-  DB.settings.hargaV3=true;
+  if(!DB.settings.hargaV3){
+    if(!ada('p-kedinasan'))DB.prices.push({id:'p-kedinasan',name:'Paket Soal Sekolah Kedinasan',oldPrice:'IDR 3.000.000,-',price:'IDR 1.500.000,-',period:'Sekali bayar',features:[],highlight:false});
+    if(!ada('p-pppk'))DB.prices.push({id:'p-pppk',name:'Paket Soal PPPK',oldPrice:'IDR 2.000.000,-',price:'IDR 1.000.000,-',period:'Sekali bayar',features:[],highlight:false});
+    DB.settings.hargaV3=true;
+  }
+  if(!DB.settings.hargaV6){
+    const sama=['Digabungkan ke grup WhatsApp & Telegram reguler','Latihan soal try out berbasis CAT seperti CAT BKN','Dipandu sampai lulus!','Dapat E-Book'];
+    DB.prices.forEach(p=>{
+      if(/pppk/i.test(p.name))p.features=['Kompetensi Teknis (90 soal)','Kompetensi Manajerial (25 soal)','Kompetensi Sosial Kultural (20 soal)','Wawancara (10 soal)','Skor otomatis & pembahasan',...sama];
+      else if(/kedinasan|sekdin/i.test(p.name))p.features=['Akses bank soal SKD & SKB Sekolah Kedinasan','Simulasi CAT dengan timer','Skor otomatis & pembahasan','Update soal berkala',...sama];
+      else if(/cpns/i.test(p.name))p.features=['Akses bank soal SKD & SKB CPNS','Simulasi CAT dengan timer','Skor otomatis & pembahasan','Update soal berkala',...sama];
+    });
+    DB.settings.hargaV6=true;
+  }
 }
 async function save(){
   try{
