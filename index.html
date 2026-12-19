@@ -468,6 +468,7 @@ async function loadData(){
   DB.settings.email||='bimbelsahwahita01@gmail.com';DB.settings.tiktok||='https://www.tiktok.com/@bimbel_sahwahita';DB.settings.youtube||='https://www.youtube.com/@Sahwahita_Bimbel';
   DB.prices.forEach(p=>{if(p.oldPrice===undefined&&/250\.000/.test(p.price))Object.assign(p,{oldPrice:'IDR 500.000,-',price:'IDR 250.000,-',period:'Sekali bayar'})});
   susunBankSoal();
+  if(!DB.settings.faqV2){DB.faqs=FAQ_BARU.map(f=>({...f}));DB.settings.faqV2=true}
   tambahHarga();
 }
 const hargaWarna=p=>/pppk/i.test(p.name)?'merah':/kedinasan|sekdin/i.test(p.name)?'kuning':/cpns/i.test(p.name)?'hijau':(p.highlight?'accent':'');
@@ -520,6 +521,7 @@ async function toStorage(dataUrl,name){
   return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
 }
 
+const FAQ_BARU=[{"id": "fq1", "q": "Apa itu SAHWAHITA?", "a": "SAHWAHITA adalah platform bimbingan belajar, produk digital, serta pendidikan dan pelatihan (Diklat). Kami membantu Anda berlatih dan meningkatkan kompetensi, terutama untuk persiapan seleksi CPNS, PPPK, dan Sekolah Kedinasan."}, {"id": "fq2", "q": "Layanan apa saja yang tersedia?", "a": "Ada empat layanan utama: Bimbel (tryout dan latihan soal berbasis CAT), Produk Digital (e-book, modul PDF, bank soal, dan aplikasi digital), Pendidikan, dan Diklat. Kabar terbaru semuanya diumumkan di menu Berita."}, {"id": "fq3", "q": "Apa itu CAT Simulasi dan bagaimana mengaksesnya?", "a": "CAT Simulasi adalah aplikasi tryout SAHWAHITA di cat.sahwahita.com. Buka menu Bimbel lalu pilih CAT Simulasi, atau tekan tombol Buka CAT Simulasi di halaman Bimbel."}, {"id": "fq4", "q": "Bagaimana cara mendapatkan akun untuk masuk ke CAT?", "a": "Akun peserta (user dan password) didaftarkan oleh admin. Hubungi admin lewat WhatsApp untuk didaftarkan. Jika lupa password, minta admin mereset-nya."}, {"id": "fq5", "q": "Apakah tryout sama dengan ujian asli?", "a": "Tampilan dan sistem waktunya dibuat mirip CAT, lengkap dengan timer dan navigasi soal. Namun soal bersifat latihan, bukan soal resmi."}, {"id": "fq6", "q": "Kategori tryout apa saja yang tersedia?", "a": "Tersedia paket soal CPNS, Sekolah Kedinasan, dan PPPK, serta Try Out Nasional yang diselenggarakan pada sesi tertentu."}, {"id": "fq7", "q": "Apakah ada tryout gratis?", "a": "Ada. Sesi Try Out Gratis dan Uji Coba Try Out tersedia di aplikasi CAT. Jadwal dan informasi sesi diumumkan di menu Berita."}, {"id": "fq8", "q": "Bagaimana cara mengikuti sesi tryout nasional?", "a": "Ikuti informasi jadwal, sesi, dan token di menu Berita serta komunitas SAHWAHITA. Pastikan Anda sudah punya akun peserta, lalu masuk ke aplikasi CAT pada hari dan sesi yang dipilih."}, {"id": "fq9", "q": "Berapa harga paket dan bagaimana cara memesannya?", "a": "Daftar paket dan harga ada di menu Bimbel > Paket Harga. Tekan tombol Pilih paket pada paket yang diinginkan, Anda akan diarahkan ke WhatsApp admin untuk konfirmasi dan pembayaran."}, {"id": "fq10", "q": "Apakah ada pembahasan soal dan hasil nilai?", "a": "Ya. Setelah tryout selesai, skor dan pembahasan dapat dilihat di aplikasi CAT, dan riwayat nilai Anda tersimpan di sana."}, {"id": "fq11", "q": "Apa saja yang ada di Produk Digital?", "a": "Produk Digital berisi e-book, modul PDF, bank soal, paket latihan, dan aplikasi digital. Untuk membeli atau menanyakan produk, gunakan tombol pesan di halaman produk atau hubungi admin lewat WhatsApp."}, {"id": "fq12", "q": "Bagaimana dengan layanan Pendidikan dan Diklat?", "a": "Informasi program Pendidikan dan Diklat diumumkan di menu masing-masing dan di Berita. Untuk mendaftar atau bertanya, hubungi admin lewat WhatsApp."}, {"id": "fq13", "q": "Apakah ada komunitas belajar SAHWAHITA?", "a": "Ada. SAHWAHITA memiliki komunitas belajar gratis di WhatsApp dan Telegram untuk CPNS, PPPK, dan Sekolah Kedinasan. Tautan bergabung diumumkan di menu Berita."}, {"id": "fq14", "q": "Bagaimana cara menghubungi admin?", "a": "Lewat WhatsApp 081958817344 atau email bimbelsahwahita01@gmail.com. Kami juga ada di TikTok dan YouTube, tautannya ada di bagian bawah website."}, {"id": "fq15", "q": "Apakah SAHWAHITA berafiliasi dengan BKN atau instansi pemerintah?", "a": "Tidak. SAHWAHITA adalah platform belajar mandiri untuk tujuan edukasi dan latihan. Hasil latihan bukan jaminan kelulusan pada seleksi sesungguhnya."}];
 /* ============ seed ============ */
 function seed(){
   const q=(sec,q,o,a,e)=>({sec,q,opts:[...o,...Array(5-o.length).fill('')],ans:a,expl:e});
@@ -565,11 +567,7 @@ function seed(){
       {id:'p2',name:'Premium Bulanan',price:'Rp49.000',period:'per bulan',features:['Semua paket premium','Pembahasan lengkap','Riwayat nilai','Update soal berkala'],highlight:true},
       {id:'p3',name:'Premium 3 Bulan',price:'Rp99.000',period:'per 3 bulan',features:['Semua fitur Premium Bulanan','Hemat lebih banyak','Prioritas bantuan'],highlight:false}
     ],
-    faqs:[
-      {id:'f1',q:'Apakah tryout ini sama dengan ujian asli?',a:'Tampilan dan sistem waktunya dibuat mirip CAT, namun soal bersifat latihan dan bukan soal resmi.'},
-      {id:'f2',q:'Bagaimana cara membuka paket premium?',a:'Hubungi admin untuk mendapatkan kode akses, lalu masukkan pada halaman paket.'},
-      {id:'f3',q:'Apakah hasil saya tersimpan?',a:'Riwayat nilai terakhir tersimpan di browser perangkat Anda.'}
-    ]
+    faqs:FAQ_BARU
   };
 }
 
