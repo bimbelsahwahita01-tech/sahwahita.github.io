@@ -408,6 +408,9 @@ body:not(.is-admin) .vtabs a{border-color:rgba(201,162,39,.4)}
 body:not(.is-admin) .vtabs a.on{background:linear-gradient(90deg,#c9a227,#ecd277);color:#0b1f4a;border-color:#c9a227}
 body:not(.is-admin) .empty{border-color:rgba(201,162,39,.45)}
 footer.foot{border-top:2px solid rgba(201,162,39,.7)}
+.vlbl{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c9a227;margin:16px 0 -8px}
+.vtabs{margin:14px 0 14px}
+.crumb.wrap{margin:26px auto 16px}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -667,7 +670,7 @@ function parseVideo(u){
 const videoCard=v=>{const p=Object.assign({type:'youtube',thumb:''},parseVideo(v.url)||{});if(v.image)p.thumb=v.image;
   return `<a class="card vc" href="#/video/${v.id}"><div class="vth" style="${p.thumb?`background-image:url('${esc(p.thumb)}')`:''}"><span class="vp">${p.type==='tiktok'?'TikTok':'YouTube'}</span></div><div class="vb"><div><span class="tag ${v.type==='promosi'?'prem':''}">${esc(VID_JENIS[v.type]||'Video')}</span> <span class="tag">${esc(VID_KAT[v.section]||'Umum')}</span></div><h3>${esc(v.title)}</h3><small>${fdate(v.date)}</small></div></a>`};
 const videoBlock=(sec,label)=>{const a=(DB.videos||[]).filter(x=>x.section===sec);return !a.length?'':`<div class="wrap page" style="padding-top:0"><div class="sh"><div><h2 style="margin-top:8px">Video ${DISP[label]||label}</h2></div><a class="btn ghost sm" href="#/video/${sec}">Lihat semua</a></div><div class="grid g3" style="margin-top:14px">${a.slice(0,6).map(videoCard).join('')}</div></div>`};
-const homeVideos=()=>{const a=(DB.videos||[]).slice(0,3);return !a.length?'':`<section class="s"><div class="wrap"><div class="sh"><div><h2>Video Terbaru</h2><p>Tutorial dan promosi seputar Bimbel, Produk Digital, Pendidikan, dan Diklat</p></div><a class="btn ghost sm" href="#/video">Lihat semua</a></div><div class="grid g3">${a.map(videoCard).join('')}</div></div></section>`};
+const homeVideos=()=>{const a=(DB.videos||[]).slice(0,3);return !a.length?'':`<section class="s"><div class="wrap"><div class="sh"><div><h2>Video Terbaru</h2><p>Tutorial, promosi, dan informasi seputar Bimbel, Produk Digital, Pendidikan, dan Diklat</p></div><a class="btn ghost sm" href="#/video">Lihat semua</a></div><div class="grid g3">${a.map(videoCard).join('')}</div></div></section>`};
 const newsBlock=(sec,label)=>{const a=newsOf(sec,label);return `<div class="wrap page" style="padding-top:0"><h2 style="margin-top:8px">Berita ${label}</h2>${a.length?`<div class="grid g3" style="margin-top:14px">${a.map(artCard).join('')}</div>`:`<div class="empty" style="margin-top:14px">Belum ada berita ${label}.</div>`}</div>`};
 const appBtn=(key,label)=>{const u=extUrl(key);return u?`<p style="margin:18px 0 0"><a class="btn accent" href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a></p>`:''};
 function sectionPage(sec,title,sub,btnLabel,key){
@@ -760,17 +763,21 @@ berita(id){
     return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat||'Berita')}</span><h1>${esc(a.title)}</h1><div class="pmeta"><span>${fdate(a.date)}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span><a class="share" href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">🔗 Bagikan</a></div></header>${a.image?`<div class="cover" style="background-image:url('${a.image}')"><img src="${a.image}" alt="${esc(a.title)}"></div>`:''}${artBody(a.body)}<div class="pcta"><div><b>Siap berlatih?</b><span>Coba try out dan latihan soal untuk mengukur kesiapan kamu.</span></div><a class="btn accent" href="#/harga">Lihat Paket</a></div><div id="kom" class="kom"></div></article>${DB.articles.filter(x=>x.id!==a.id).length?`<section class="pmore"><h3>Baca juga</h3><div class="grid g3">${DB.articles.filter(x=>x.id!==a.id).slice(0,3).map(artCard).join('')}</div></section>`:''}</div>`}
   return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div>`;
 },
-video(a){
+video(a,b){
   const all=DB.videos||[];
-  if(a&&!VID_KAT[a]){
+  if(a&&a!=='semua'&&!VID_KAT[a]){
     const v=byId(all,a);if(!v)return nf();const p=parseVideo(v.url)||{type:'youtube',embed:''};
     const rel=all.filter(x=>x.id!==v.id&&x.section===v.section).concat(all.filter(x=>x.id!==v.id&&x.section!==v.section)).slice(0,3);
     const player=p.embed?`<div class="vplayer ${p.type==='tiktok'?'tt':''}"><iframe src="${esc(p.embed)}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'';
     return crumb('<a href="#/video">Video</a>',esc(v.title))+`<div class="wrap page"><h1>${esc(v.title)}</h1><div class="row" style="margin:10px 0 18px"><span class="tag ${v.type==='promosi'?'prem':''}">${esc(VID_JENIS[v.type]||'Video')}</span><span class="tag">${esc(VID_KAT[v.section]||'Umum')}</span><small style="color:var(--muted)">${fdate(v.date)}</small></div>${player}${v.desc?`<div class="prose" style="margin-top:18px;max-width:860px">${para(v.desc)}</div>`:''}<p style="margin-top:18px"><a class="btn accent" href="${esc(p.url||v.url)}" target="_blank" rel="noopener">Buka di ${p.type==='tiktok'?'TikTok':'YouTube'} ↗</a></p>${rel.length?`<section class="pmore"><h3>Video lainnya</h3><div class="grid g3">${rel.map(videoCard).join('')}</div></section>`:''}</div>`;
   }
-  const list=a?all.filter(x=>x.section===a):all;
-  const tabs=[['','Semua'],...Object.entries(VID_KAT)].map(([k,l])=>`<a href="#/video${k?'/'+k:''}" class="${(a||'')===k?'on':''}">${l}</a>`).join('');
-  return crumb(a?'<a href="#/video">Video</a>':'Video',...(a?[VID_KAT[a]]:[]))+`<div class="wrap page"><h1>Video${a?' '+VID_KAT[a]:''}</h1><p style="color:var(--muted)">Video tutorial dan promosi dari ${esc(S().siteName)}.</p><div class="vtabs">${tabs}</div>${list.length?`<div class="grid g3">${list.map(videoCard).join('')}</div>`:'<div class="empty">Belum ada video.</div>'}</div>`;
+  const kat=VID_KAT[a]?a:'',jn=VID_JENIS[b]?b:'';
+  const list=all.filter(x=>(!kat||x.section===kat)&&(!jn||x.type===jn));
+  const href=(k,j)=>'#/video'+((k||j)?'/'+(k||'semua')+(j?'/'+j:''):'');
+  const tabsK=[['','Semua'],...Object.entries(VID_KAT)].map(([k,l])=>`<a href="${href(k,jn)}" class="${kat===k?'on':''}">${l}</a>`).join('');
+  const tabsJ=[['','Semua Jenis'],...Object.entries(VID_JENIS)].map(([j,l])=>`<a href="${href(kat,j)}" class="${jn===j?'on':''}">${l}</a>`).join('');
+  const judul='Video'+(kat?' '+VID_KAT[kat]:'')+(jn?' '+VID_JENIS[jn]:'');
+  return crumb((kat||jn)?'<a href="#/video">Video</a>':'Video',...((kat||jn)?[judul.replace(/^Video /,'')]:[]))+`<div class="wrap page"><h1>${judul}</h1><p style="color:var(--muted)">Video tutorial, promosi, dan informasi dari ${esc(S().siteName)}.</p><div class="vtabs">${tabsK}</div>${list.length?`<div class="grid g3">${list.map(videoCard).join('')}</div>`:'<div class="empty">Belum ada video.</div>'}</div>`;
 },
 bimbel(){return sectionPage('bimbel','Bimbel',S().bimbelSub||S().siteName+' menyediakan layanan bimbingan belajar berupa latihan tryout CAT, materi, dan event untuk mendukung persiapan dan kesuksesan Anda dalam seleksi.','Buka CAT Simulasi','Bimbel')},
 'produk-digital'(){return itemPage('produk','Produk Digital',S().produkSub||S().siteName+' menyediakan produk digital berkualitas berupa e-book, modul PDF, bank soal, dan paket latihan yang dapat diakses kapan saja untuk mendukung persiapan, peningkatan pengetahuan, dan kesuksesan Anda.',S().siteName+' sedang menyiapkan produk digital terbaik untuk Anda.','Beli / Pesan','Halo '+S().siteName+', saya ingin info Produk Digital')},
@@ -1336,7 +1343,7 @@ function render(){
   else if(r==='kategori')html=pages.kategori(a);
   else if(r==='paket')html=pages.paket(a);
   else if(r==='berita'||r==='artikel')html=pages.berita(a); // 'artikel' = link lama tetap berfungsi
-  else if(r==='video')html=pages.video(a);
+  else if(r==='video')html=pages.video(a,b);
   else if(pages[r]&&r!=='kategori')html=pages[r]();
   else html=r?nf():pages.home();
   $('#view').innerHTML=html;
