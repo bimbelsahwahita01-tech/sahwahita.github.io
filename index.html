@@ -596,7 +596,7 @@ function shell(){
   const roots=catRoots();
   $('#nav').innerHTML=`<a href="#/">Home</a>
   <div class="dd"><a class="ddl" href="${CAT_URL}" target="_blank" rel="noopener">Bimbel</a><button class="ddb ddc" type="button" aria-label="Buka submenu Bimbel">▾</button><div class="ddm">
-    <a class="dhijau" href="#/harga">Paket Harga</a><a href="#/petunjuk">Petunjuk</a></div></div>
+    <a href="${CAT_URL}" target="_blank" rel="noopener"><b>CAT Simulasi</b></a><a class="dhijau" href="#/harga">Paket Harga</a><a href="#/petunjuk">Petunjuk</a></div></div>
   <a href="#/produk-digital">Produk Digital</a><a href="#/pendidikan">Pendidikan</a><a href="#/diklat">Diklat</a><a href="#/berita">Berita</a>`;
   const s=S();
   const wa=s.whatsapp?`<a href="https://wa.me/${waNum(s.whatsapp)}" target="_blank" rel="noopener">WhatsApp: ${esc(s.whatsapp)}</a>`:'';
