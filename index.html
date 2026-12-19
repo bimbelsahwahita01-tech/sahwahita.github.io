@@ -903,7 +903,7 @@ function fieldHTML(f,v){
     case 'rawfile':return `<div class="fld">${lbl}<input type="file" id="${id}" name="${f.name}" accept="${f.accept||''}"></div>`;
     case 'checkbox':return `<label class="chk"><input type="checkbox" name="${f.name}" ${v?'checked':''}> ${esc(f.label)}</label>`;
     case 'image':return `<div class="fld">${lbl}<input type="file" id="${id}" name="${f.name}" accept="image/*">${v?`<div class="prev"><img src="${v}" alt=""><label><input type="checkbox" data-clear="${f.name}"> Hapus gambar ini</label></div>`:''}</div>`;
-    case 'file':return `<div class="fld">${lbl}<input type="file" id="${id}" name="${f.name}">${v?`<div class="prev">File saat ini: <b>${esc(f.nameVal||'terunggah')}</b> <label><input type="checkbox" data-clear="${f.name}"> Hapus file</label></div>`:''}</div>`;
+    case 'file':return `<div class="fld">${lbl}<input type="file" id="${id}" name="${f.name}" accept="${f.accept||''}">${v?`<div class="prev">File saat ini: <b>${esc(f.nameVal||'terunggah')}</b> <label><input type="checkbox" data-clear="${f.name}"> Hapus file</label></div>`:''}</div>`;
     default:return `<div class="fld">${lbl}<input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}></div>`;
   }
 }
@@ -1064,6 +1064,8 @@ const toBulk=qs=>qs.map(q=>[q.q,...q.opts.map((o,i)=>o?`${LET[i]}. ${o}`:null).f
 function settingsView(){
   const f=[{name:'siteName',label:'Nama website',req:1},{name:'tagline',label:'Tagline'},{name:'logo',label:'Logo (opsional)',type:'image'},
    {name:'heroBadge',label:'Beranda: label kecil'},{name:'heroTitle',label:'Beranda: judul besar'},{name:'heroSub',label:'Beranda: sub judul',type:'textarea',rows:3},{name:'heroBtn',label:'Beranda: teks tombol'},{name:'heroBg',label:'Beranda: gambar latar hero (opsional)',type:'image'},{name:'coverBimbel',label:'Beranda › Layanan Kami: sampul Bimbel Online (opsional)',type:'image',hint:'Kosongkan untuk memakai logo bawaan.'},{name:'coverProduk',label:'Beranda › Layanan Kami: sampul Produk Digital (opsional)',type:'image',hint:'Kosongkan untuk memakai logo bawaan.'},{name:'coverPendidikan',label:'Beranda › Layanan Kami: sampul Pendidikan (opsional)',type:'image',hint:'Kosongkan untuk memakai logo bawaan.'},{name:'coverDiklat',label:'Beranda › Layanan Kami: sampul Diklat Online (opsional)',type:'image',hint:'Kosongkan untuk memakai logo bawaan.'},{name:'ticker',label:'Beranda: teks berjalan (satu baris = satu pengumuman)',type:'textarea',rows:4,hint:'Kosongkan agar otomatis menampilkan berita yang diunggah hari ini (bisa diklik; jika tidak ada berita hari ini, teks berjalan tersembunyi). Isi satu tanda minus (-) untuk menyembunyikan teks berjalan.'},{name:'bimbelSub',label:'Halaman Bimbel: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'produkSub',label:'Halaman Produk Digital: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'urlBimbel',label:'Link menu Bimbel (aplikasi CAT)',ph:'https://cat.sahwahita.com',hint:'Kosongkan untuk memakai cat.sahwahita.com.'},{name:'urlProduk',label:'Link menu Produk Digital (aplikasi produk)',ph:'https://',hint:'Isi jika menu mau dihubungkan ke aplikasi lain. Kosongkan untuk memakai halaman bawaan.'},{name:'urlPendidikan',label:'Link menu Pendidikan (aplikasi pendidikan)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'urlDiklat',label:'Link menu Diklat (aplikasi diklat)',ph:'https://',hint:'Kosongkan untuk memakai halaman bawaan.'},{name:'pendidikanSub',label:'Halaman Pendidikan: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},{name:'diklatSub',label:'Halaman Diklat: kalimat pembuka',type:'textarea',rows:3,hint:'Kosongkan untuk memakai teks bawaan.'},
+   {name:'musik',label:'Musik latar website (file MP3)',type:'file',accept:'audio/*',nameVal:S().musikName,hint:'Maks. 8 MB (disarankan 1–3 MB). Lagu diputar saat pengunjung pertama kali menyentuh/mengklik halaman, dan bisa dimatikan lewat tombol di pojok kiri bawah. Gunakan lagu bebas hak cipta.'},
+   {name:'musikOff',label:'Matikan musik latar (file tetap tersimpan)',type:'checkbox'},
    {name:'whatsapp',label:'Nomor WhatsApp',hint:'Contoh 081234567890 atau 6281234567890'},{name:'email',label:'Email'},{name:'instagram',label:'Tautan Instagram'},{name:'tiktok',label:'Tautan TikTok'},{name:'youtube',label:'Tautan YouTube'},
    {name:'about',label:'Halaman Tentang Kami',type:'textarea',rows:6},{name:'petunjuk',label:'Halaman Petunjuk',type:'textarea',rows:6},{name:'disclaimer',label:'Disclaimer footer',type:'textarea',rows:3},
    {name:'newPassword',label:'Password admin baru',type:'password',hint:'Kosongkan jika tidak ingin mengganti (minimal 6 karakter). Password login admin diatur lewat Supabase Auth.'}];
@@ -1351,7 +1353,7 @@ function render(){
   $('#view').innerHTML=html;
   window.scrollTo(0,0);
   if(r==='tryout')tick();
-  $('#nav').classList.remove('open');
+  $('#nav').classList.remove('open');window.bgmSync&&window.bgmSync();
   if((r==='berita'||r==='artikel')&&a)initKomentar(a);
   catatKunjungan();if(r==='admin'&&(!a||a==='dashboard'))muatStat();
   const lf=$('#loginf');if(lf)lf.onsubmit=async e=>{e.preventDefault();const b=lf.querySelector('.btn');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:lf.em.value.trim(),password:lf.pw.value});b.disabled=false;if(error)toast('Login gagal: email atau password salah',1);else{ADMIN=true;render()}};
@@ -1390,6 +1392,48 @@ window.addEventListener('unhandledrejection',e=>{e.preventDefault();toast((e.rea
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 window.addEventListener('hashchange',render);
 load().then(render);
+</script>
+
+<!-- ===== musik latar (diatur dari Admin > Pengaturan) ===== -->
+<style>
+#bgm-btn{display:none;position:fixed;left:16px;bottom:16px;z-index:150;width:46px;height:46px;border-radius:50%;border:2px solid #d9b640;background:#0b1f4d;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);place-items:center;padding:0}
+#bgm-btn.show{display:grid}
+#bgm-btn.on{animation:bgmpulse 2s infinite}
+@keyframes bgmpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,182,64,.5)}50%{box-shadow:0 0 0 9px rgba(217,182,64,0)}}
+</style>
+<button id="bgm-btn" type="button" aria-label="Putar atau matikan musik" title="Musik">🔇</button>
+<script>
+(function(){
+  var VOL=0.35, a=null, curSrc='', btn=document.getElementById('bgm-btn'), userOff=false, armed=false;
+  try{userOff=localStorage.getItem('bgm_off')==='1'}catch(e){}
+  function ui(){btn.textContent=(a&&!a.paused)?'🔊':'🔇';btn.classList.toggle('on',!!(a&&!a.paused))}
+  function tryPlay(){if(!a||userOff)return;var p=a.play();if(p&&p.then)p.then(ui).catch(function(){arm()});}
+  function onFirst(){disarm();tryPlay()}
+  var evs=['click','touchend','keydown'];
+  function arm(){if(armed)return;armed=true;evs.forEach(function(e){document.addEventListener(e,onFirst,true)})}
+  function disarm(){armed=false;evs.forEach(function(e){document.removeEventListener(e,onFirst,true)})}
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();if(!a)return;
+    if(a.paused){userOff=false;try{localStorage.removeItem('bgm_off')}catch(x){}a.play().then(ui).catch(ui)}
+    else{a.pause();userOff=true;try{localStorage.setItem('bgm_off','1')}catch(x){}ui()}
+  });
+  document.addEventListener('visibilitychange',function(){if(!a)return;if(document.hidden)a.pause();else if(!userOff&&a.currentTime>0)tryPlay()});
+  // dipanggil setiap halaman dirender (lihat render())
+  window.bgmSync=function(){
+    var st=null;try{st=DB&&DB.settings}catch(e){}
+    var url=st&&st.musik&&!st.musikOff?st.musik:'';
+    var admin=document.body.classList.contains('is-admin')||location.hash.indexOf('#/admin')===0;
+    if(!url||admin){if(a)a.pause();btn.classList.remove('show');ui();return}
+    if(!a||curSrc!==url){
+      if(a)a.pause();
+      a=new Audio(url);a.loop=true;a.volume=VOL;a.preload='auto';curSrc=url;
+      a.addEventListener('play',ui);a.addEventListener('pause',ui);
+    }
+    btn.classList.add('show');ui();
+    if(a.paused&&!userOff)tryPlay();
+  };
+  window.bgmSync();
+})();
 </script>
 </body>
 </html>
