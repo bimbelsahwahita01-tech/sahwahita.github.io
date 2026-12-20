@@ -23,7 +23,19 @@ async function handleVideo(request, env, url, id) {
     const plain = String(v.desc || "").replace(/\*\*/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const desc = esc(plain.length > 160 ? plain.slice(0, 157) + "..." : plain || "Video SAHWAHITA - BIMBEL - CAT");
     const yt = String(v.url || "").match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
-    const image = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : `${url.origin}/og-image.jpg?v=4`;
+    let image = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : "";
+    if (!image && /tiktok\.com/i.test(String(v.url || ""))) {
+      try {
+        const tu = /^https?:\/\//i.test(v.url) ? v.url : "https://" + v.url;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const o = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(tu), { signal: ctrl.signal });
+        clearTimeout(timer);
+        const oj = await o.json();
+        if (oj && /^https?:\/\//.test(oj.thumbnail_url || "")) image = oj.thumbnail_url;
+      } catch (e) {}
+    }
+    if (!image) image = `${url.origin}/og-image.jpg?v=4`;
     const canonical = `${url.origin}/video/${encodeURIComponent(id)}`;
     html = html.replace(/<meta property="og:[^>]*>\s*/g, "");
     const tags = [
