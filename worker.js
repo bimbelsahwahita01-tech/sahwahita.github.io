@@ -13,17 +13,28 @@ async function handleVideo(request, env, url, id) {
   let html = await page.text();
   const fallback = () =>
     new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  const debug = url.searchParams.get("debug") === "1";
+  const info = { id, versi: "video-v4" };
+  const out = () =>
+    debug
+      ? new Response(JSON.stringify(info, null, 2), { headers: { "content-type": "text/plain; charset=utf-8" } })
+      : fallback();
   try {
     const api = `${SUPABASE_URL}/rest/v1/items?kind=eq.videos&id=eq.${encodeURIComponent(id)}&select=data&limit=1`;
     const r = await fetch(api, { headers: { apikey: SUPABASE_KEY } });
     const rows = await r.json();
     const v = Array.isArray(rows) && rows[0] && rows[0].data;
-    if (!v) return fallback();
+    info.supabaseStatus = r.status;
+    info.videoDitemukan = !!v;
+    if (!v) return out();
+    info.linkVideo = v.url;
     const title = esc(v.title || "Video SAHWAHITA");
     const plain = String(v.desc || "").replace(/\*\*/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const desc = esc(plain.length > 160 ? plain.slice(0, 157) + "..." : plain || "Video SAHWAHITA - BIMBEL - CAT");
     const yt = String(v.url || "").match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
-    let image = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : "";
+    let image = v.image && /^https?:\/\//.test(v.image) ? v.image : "";
+    info.gambarSampulAdmin = image ? image.slice(0, 120) : "(kosong / bukan URL)";
+    if (!image && yt) image = `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
     if (!image && /tiktok\.com/i.test(String(v.url || ""))) {
       try {
         const tu = /^https?:\/\//i.test(v.url) ? v.url : "https://" + v.url;
@@ -31,10 +42,15 @@ async function handleVideo(request, env, url, id) {
         const timer = setTimeout(() => ctrl.abort(), 3000);
         const o = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(tu), { signal: ctrl.signal });
         clearTimeout(timer);
+        info.tiktokStatus = o.status;
         const oj = await o.json();
+        info.tiktokThumb = oj && oj.thumbnail_url ? String(oj.thumbnail_url).slice(0, 120) : "(kosong)";
         if (oj && /^https?:\/\//.test(oj.thumbnail_url || "")) image = oj.thumbnail_url;
-      } catch (e) {}
+      } catch (e) {
+        info.tiktokError = String(e && e.message);
+      }
     }
+    info.gambarDipakai = image || "(gambar cadangan situs)";
     if (!image) image = `${url.origin}/og-image.jpg?v=4`;
     const canonical = `${url.origin}/video/${encodeURIComponent(id)}`;
     html = html.replace(/<meta property="og:[^>]*>\s*/g, "");
@@ -48,9 +64,10 @@ async function handleVideo(request, env, url, id) {
       `<meta name="twitter:card" content="summary_large_image">`,
     ].join("\n");
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>\n${tags}`);
-    return fallback();
+    return out();
   } catch (e) {
-    return fallback();
+    info.error = String(e && e.message);
+    return out();
   }
 }
 
