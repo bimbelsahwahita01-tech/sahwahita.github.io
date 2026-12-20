@@ -431,8 +431,8 @@ footer.foot{border-top:2px solid rgba(201,162,39,.7)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script>
-/* link bersih /berita/ID (untuk pratinjau WhatsApp) -> diarahkan ke rute hash di dalam aplikasi */
-(function(){var m=location.pathname.match(/^\/berita\/([^\/]+)/);if(m&&!location.hash)history.replaceState(null,'','/#/berita/'+m[1])})();
+/* link bersih /berita/ID dan /video/ID (untuk pratinjau WhatsApp) -> diarahkan ke rute hash di dalam aplikasi */
+(function(){var m=location.pathname.match(/^\/(berita|video)\/([^\/]+)/);if(m&&!location.hash)history.replaceState(null,'','/#/'+m[1]+'/'+m[2])})();
 /* ============ konfigurasi Supabase ============ */
 const SUPABASE_URL='https://mzrblchaoezhrawbmkdk.supabase.co';
 const SUPABASE_KEY='sb_publishable_do1eWtuMBu6t8WmYql4hkg_or2Tmuo1';
@@ -441,7 +441,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
 const byId=(a,id)=>a.find(x=>x.id===id);
-const para=t=>esc(t).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+const para=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
 /* isi berita: mendukung teks biasa + format sederhana (## judul, - daftar, 1. daftar, **tebal**, > catatan, | tabel |) */
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s()<]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)&])/g,(m,nama,url,polos)=>nama?`<a class="lbtn" href="${url}" target="_blank" rel="noopener nofollow">${nama}</a>`:`<a href="${polos}" target="_blank" rel="noopener nofollow">${polos}</a>`);
 const readMin=t=>Math.max(1,Math.round(String(t||'').split(/\s+/).filter(Boolean).length/200));
@@ -771,7 +771,7 @@ video(a,b){
     const v=byId(all,a);if(!v)return nf();const p=parseVideo(v.url)||{type:'youtube',embed:''};
     const rel=all.filter(x=>x.id!==v.id&&x.section===v.section).concat(all.filter(x=>x.id!==v.id&&x.section!==v.section)).slice(0,3);
     const player=p.embed?`<div class="vplayer ${p.type==='tiktok'?'tt':''}"><iframe src="${esc(p.embed)}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'';
-    return crumb('<a href="#/video">Video</a>',esc(v.title))+`<div class="wrap page"><h1>${esc(v.title)}</h1><div class="row" style="margin:10px 0 18px"><span class="tag ${v.type==='promosi'?'prem':''}">${esc(VID_JENIS[v.type]||'Video')}</span><span class="tag">${esc(VID_KAT[v.section]||'Umum')}</span><small style="color:var(--muted)">${fdate(v.date)}</small></div>${player}${v.desc?`<div class="prose" style="margin-top:18px;max-width:860px">${para(v.desc)}</div>`:''}<p style="margin-top:18px"><a class="btn accent" href="${esc(p.url||v.url)}" target="_blank" rel="noopener">Buka di ${p.type==='tiktok'?'TikTok':'YouTube'} ↗</a></p>${rel.length?`<section class="pmore"><h3>Video lainnya</h3><div class="grid g3">${rel.map(videoCard).join('')}</div></section>`:''}</div>`;
+    return crumb('<a href="#/video">Video</a>',esc(v.title))+`<div class="wrap page"><h1>${esc(v.title)}</h1><div class="row" style="margin:10px 0 18px"><span class="tag ${v.type==='promosi'?'prem':''}">${esc(VID_JENIS[v.type]||'Video')}</span><span class="tag">${esc(VID_KAT[v.section]||'Umum')}</span><small style="color:var(--muted)">${fdate(v.date)}</small></div>${player}${v.desc?`<div class="prose" style="margin-top:18px;max-width:860px">${para(v.desc)}</div>`:''}<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn accent" href="${esc(p.url||v.url)}" target="_blank" rel="noopener">Buka di ${p.type==='tiktok'?'TikTok':'YouTube'} ↗</a><a class="btn ghost" href="#" onclick="event.preventDefault();var u=location.origin+'/video/${esc(v.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link video disalin')},function(){prompt('Salin link:',u)});">🔗 Salin Link Video</a></p>${rel.length?`<section class="pmore"><h3>Video lainnya</h3><div class="grid g3">${rel.map(videoCard).join('')}</div></section>`:''}</div>`;
   }
   const kat=VID_KAT[a]?a:'',jn=VID_JENIS[b]?b:'';
   const list=all.filter(x=>(!kat||x.section===kat)&&(!jn||x.type===jn));
