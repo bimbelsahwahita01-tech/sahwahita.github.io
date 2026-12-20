@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SAHWAHITA</title>
+<script>
+/* GitHub Pages tidak punya rewrite. Path /video/ID dan /berita/ID jatuh ke halaman ini,
+   lalu diarahkan ke rute di dalam aplikasi (index.html). */
+(function(){
+  var m=location.pathname.match(/^\/(video|berita)\/([^\/]+)\/?$/);
+  if(m){location.replace('/#/'+m[1]+'/'+m[2]);return}
+  location.replace('/');
+})();
+</script>
+</head>
+<body>
+<p style="font-family:sans-serif;text-align:center;margin-top:80px">Memuat… <a href="/">Kembali ke beranda SAHWAHITA</a></p>
+</body>
+</html>
