@@ -423,6 +423,20 @@ footer .soc a{display:flex!important;padding:0!important}
 .socrow .soc{margin-top:0}
 .socrow .soc a{width:40px;height:40px;border-radius:11px}
 .vplayer.fb{max-width:860px}
+/* logo sosmed di header + lebar halaman disamakan */
+.wrap{max-width:1280px}
+#hsoc{margin:0 auto}
+#hsoc .soc{margin:0;gap:9px;flex-wrap:nowrap;justify-content:center}
+#hsoc .soc a{width:32px;height:32px;border-radius:9px;box-shadow:0 0 0 1px rgba(11,31,77,.18),0 3px 8px rgba(11,31,77,.22)}
+#hsoc .soc a:hover{box-shadow:0 0 0 2px #d9b640,0 6px 14px rgba(11,31,77,.3)}
+header.top nav.main{margin-left:0}
+@media(max-width:1199px){
+ header.top .hrow{flex-wrap:wrap;height:auto;min-height:66px;row-gap:0}
+ header.top .brand{min-height:66px}
+ #hsoc{order:5;flex-basis:100%;padding:0 0 10px}
+}
+@media(min-width:901px) and (max-width:1199px){header.top nav.main{margin-left:auto}}
+@media(max-width:900px){header.top nav.main{top:100%}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -432,6 +446,7 @@ footer .soc a{display:flex!important;padding:0!important}
 <body>
 <header class="top"><div class="wrap hrow">
   <a class="brand" href="#/" id="brand"></a>
+  <div id="hsoc"></div>
   <button class="burger" id="burger" aria-label="Menu">☰</button>
   <nav class="main" id="nav"></nav>
 </div></header>
@@ -743,6 +758,7 @@ function itemPage(k,title,sub,soon,btn,wa){
 }
 function shell(){
   $('#brand').innerHTML=logoHTML();
+  $('#hsoc').innerHTML=socHTML();
   const roots=catRoots();
   $('#nav').innerHTML=`<a href="#/">Home</a>
   <div class="dd"><a class="ddl" href="#/bimbel">Bimbel Online</a><button class="ddb ddc" type="button" aria-label="Buka submenu Bimbel">▾</button><div class="ddm">
