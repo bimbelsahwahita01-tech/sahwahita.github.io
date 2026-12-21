@@ -426,6 +426,8 @@ footer .soc a{display:flex!important;padding:0!important}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://mzrblchaoezhrawbmkdk.supabase.co" crossorigin>
 </head>
 <body>
 <header class="top"><div class="wrap hrow">
@@ -433,13 +435,12 @@ footer .soc a{display:flex!important;padding:0!important}
   <button class="burger" id="burger" aria-label="Menu">☰</button>
   <nav class="main" id="nav"></nav>
 </div></header>
-<main id="view"></main>
+<main id="view"><div style="text-align:center;padding:90px 20px"><h1>SAHWAHITA</h1><p>Platform Bimbel Online, Produk Digital, Pendidikan, &amp; Diklat Online</p></div></main>
 <footer class="foot" id="foot"></footer>
 <div id="modal"></div>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script>
 /* link bersih /berita/ID dan /video/ID (untuk pratinjau WhatsApp) -> diarahkan ke rute hash di dalam aplikasi */
 (function(){var m=location.pathname.match(/^\/(berita|video)\/([^\/]+)/);if(m&&!location.hash)history.replaceState(null,'','/#/'+m[1]+'/'+m[2])})();
@@ -524,9 +525,37 @@ function susunBankSoal(){
   C.sort((a,b)=>n(a)-n(b));
   DB.settings.bankSoalV2=true;
 }
-async function loadData(){
-  const {data,error}=await sb.from('items').select('kind,id,pos,data').order('pos');
+// salinan data di perangkat pengunjung agar halaman langsung tampil pada kunjungan berikutnya
+let BASI=false,CAP='';
+const idb=(mode,fn)=>new Promise(res=>{
+  setTimeout(res,800);
+  try{const o=indexedDB.open('sahwahita',1);
+    o.onupgradeneeded=()=>o.result.createObjectStore('c');
+    o.onerror=()=>res();
+    o.onsuccess=()=>{try{const q=fn(o.result.transaction('c',mode).objectStore('c'));q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}};
+  }catch(e){res()}
+});
+async function ambilData(){
+  const {data,error}=await sb.from('items').select('kind,id,pos,data').order('pos').order('id');
   if(error)throw error;
+  return data||[];
+}
+async function loadData(){
+  const data=await ambilData();
+  CAP=JSON.stringify(data);idb('readwrite',t=>t.put(CAP,'items'));
+  pakaiData(data);BASI=false;
+}
+async function segarkan(){
+  try{
+    const lama=CAP,data=await ambilData(),baru=JSON.stringify(data);
+    CAP=baru;pakaiData(data);BASI=false;
+    if(baru===lama)return;
+    idb('readwrite',t=>t.put(baru,'items'));
+    // jangan ganggu tryout, admin, hasil, atau pengunjung yang sedang mengetik
+    if(!/^#\/?(tryout|hasil|admin)/.test(location.hash)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){const y=scrollY;render();scrollTo(0,y)}
+  }catch(e){console.warn('Gagal memperbarui data',e)}
+}
+function pakaiData(data){
   const base=seed();DB={settings:base.settings};KINDS.forEach(k=>DB[k]=[]);SNAP={};
   (data||[]).forEach(r=>{
     if(r.kind==='settings')Object.assign(DB.settings,r.data);else if(DB[r.kind])DB[r.kind].push(r.data);
@@ -563,6 +592,7 @@ function tambahHarga(){
 async function save(){
   try{
     if(!ADMIN)throw new Error('Login admin diperlukan untuk menyimpan');
+    if(BASI){await loadData();render();throw new Error('Data baru saja diperbarui. Silakan ulangi perubahan Anda.')}
     const next={},up=[];
     rowsOf().forEach(r=>{const k=r.kind+'|'+r.id,g=sig(r.pos,r.data);next[k]=g;if(SNAP[k]!==g)up.push(r)});
     const del=Object.keys(SNAP).filter(k=>!(k in next));
@@ -576,6 +606,10 @@ async function load(){
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const {data}=await sb.auth.getSession();ADMIN=!!(data&&data.session);
   sb.auth.onAuthStateChange((ev,ses)=>{const was=ADMIN;ADMIN=!!ses;if(was!==ADMIN)setTimeout(render,0)});
+  if(!ADMIN){
+    const c=await idb('readonly',t=>t.get('items'));
+    if(c)try{pakaiData(JSON.parse(c));CAP=c;BASI=true;segarkan();return}catch(e){}
+  }
   try{await loadData()}catch(e){
     DB=seed();KINDS.forEach(k=>DB[k]=[]);
     toast('Gagal memuat data: '+(e.message||e)+'. Pastikan SQL tabel sudah dijalankan.',1);
@@ -1171,6 +1205,7 @@ function shrinkData(u){return new Promise(res=>{
   im.onload=()=>{try{const M=1400,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.88))}catch(e){res(u)}};
   im.onerror=()=>res(u);im.src=u});}
 async function parseDocx(file,defSec){
+  if(!window.mammoth)await new Promise(ok=>{const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';j.onload=j.onerror=ok;document.head.appendChild(j)});
   if(!window.mammoth)throw new Error('Library Word gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
   if(!/\.docx$/i.test(file.name))throw new Error('Gunakan file .docx (Word). Jika file .doc, buka di Word lalu Save As .docx.');
   const buf=await file.arrayBuffer();
