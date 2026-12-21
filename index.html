@@ -346,6 +346,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .pager a:hover{background:#f0f3fa}
 .pager a.on{background:linear-gradient(90deg,#c9a227,#ecd277);border-color:#c9a227}
 .pager span{opacity:.45}
+.post .pager a{text-decoration:none}
 
 /* komentar */
 .kom{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
@@ -499,6 +500,22 @@ const artBody=t=>{
     const cls=i===0?'lead':/^(Catatan|Penting|Perhatian|Info)\s*:/i.test(b)?'pnote':'';
     out+=`<p${cls?` class="${cls}"`:''}>${L.map(inl).join('<br>')}</p>`;
   });
+  return out};
+/* bagi isi satu berita menjadi 3-5 halaman; subjudul selalu ikut paragraf di bawahnya */
+const artPages=body=>{
+  const html=artBody(body),parts=html.split(/(?=<(?:h2|h3|ul|ol|blockquote|p|div class="ptbl")[ >])/).filter(Boolean);
+  const units=[];let head='';
+  parts.forEach(x=>{if(/^<h[23]/.test(x))head+=x;else{units.push(head+x);head=''}});
+  if(head)units.push((units.pop()||'')+head);
+  const len=x=>x.replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+  const words=units.reduce((t,x)=>t+len(x),0);
+  const k=words<150?1:Math.max(1,Math.min(units.length,Math.max(3,Math.min(5,Math.ceil(words/250)))));
+  const out=[];let i=0,done=0;
+  for(let p=1;p<=k;p++){
+    let chunk=units[i]||'';done+=len(chunk);i++;
+    while(i<units.length&&units.length-i>k-p&&(p===k||done+len(units[i])/2<=words*p/k)){chunk+=units[i];done+=len(units[i]);i++}
+    out.push(chunk);
+  }
   return out};
 const fdate=d=>{try{return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d||''}};
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'})}catch(e){const d=new Date(Date.now()+8*3600000);return d.toISOString().slice(0,10)}};
@@ -847,14 +864,12 @@ paket(id){
    </div><div class="card box"><h3>Riwayat terakhir</h3>${h.length?h.map(x=>`<p style="margin:0 0 8px"><b>${x.score}</b> · ${x.correct}/${x.total} benar<br><small style="color:var(--muted)">${fdate(x.date)}</small></p>`).join(''):'<p style="color:var(--muted)">Belum ada riwayat.</p>'}</div></div></div>`;
 },
 berita(id,hal){
-  if(id&&id!=='hal'){const a=byId(DB.articles,id);if(!a)return nf();
-    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat||'Berita')}</span><h1>${esc(a.title)}</h1><div class="pmeta"><span>${fdate(a.date)}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span><a class="share" href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">🔗 Bagikan</a></div></header>${a.image?`<div class="cover" style="background-image:url('${a.image}')"><img src="${a.image}" alt="${esc(a.title)}"></div>`:''}${artBody(a.body)}<div class="pcta"><div><b>Siap berlatih?</b><span>Coba try out dan latihan soal untuk mengukur kesiapan kamu.</span></div><a class="btn accent" href="#/harga">Lihat Paket</a></div><div id="kom" class="kom"></div></article>${DB.articles.filter(x=>x.id!==a.id).length?`<section class="pmore"><h3>Baca juga</h3><div class="grid g3">${DB.articles.filter(x=>x.id!==a.id).slice(0,3).map(artCard).join('')}</div></section>`:''}</div>`}
-  /* daftar berita dibagi 3-5 halaman: sekitar 9 per halaman, paling banyak 5 halaman */
-  const n=DB.articles.length,target=Math.min(5,Math.max(3,Math.ceil(n/9))),per=Math.max(3,Math.ceil(n/target)),total=Math.max(1,Math.ceil(n/per));
-  const h=Math.min(total,Math.max(1,parseInt(hal,10)||1)),list=DB.articles.slice((h-1)*per,h*per);
-  const tombol=(k,label,cls='',aktif=true)=>aktif?`<a class="${cls}" href="#/berita/hal/${k}"${cls==='on'?' aria-current="page"':''}>${label}</a>`:`<span>${label}</span>`;
-  const nav=total<2?'':`<nav class="pager" aria-label="Halaman berita">${tombol(h-1,'‹ Sebelumnya','',h>1)}${Array.from({length:total},(_,i)=>tombol(i+1,i+1,i+1===h?'on':'')).join('')}${tombol(h+1,'Berikutnya ›','',h<total)}</nav>`;
-  return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${n?`<div class="grid g3">${list.map(artCard).join('')}</div>${nav}`:'<div class="empty">Belum ada berita.</div>'}</div>`;
+  if(id){const a=byId(DB.articles,id);if(!a)return nf();
+    const bag=artPages(a.body),total=bag.length,h=Math.min(total,Math.max(1,parseInt(hal,10)||1)),akhir=h===total;
+    const tombol=(k,label,cls='',aktif=true)=>aktif?`<a class="${cls}" href="#/berita/${esc(a.id)}/${k}">${label}</a>`:`<span>${label}</span>`;
+    const nav=total<2?'':`<nav class="pager" aria-label="Halaman berita">${tombol(h-1,'‹ Sebelumnya','',h>1)}${bag.map((_,i)=>tombol(i+1,i+1,i+1===h?'on':'')).join('')}${tombol(h+1,'Berikutnya ›','',!akhir)}</nav>`;
+    return crumb('<a href="#/berita">Berita</a>',esc(a.title))+`<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat||'Berita')}</span><h1>${esc(a.title)}</h1><div class="pmeta"><span>${fdate(a.date)}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span><a class="share" href="#" onclick="event.preventDefault();var u=location.origin+'/berita/${esc(a.id)}';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link berita disalin')},function(){prompt('Salin link:',u)});">🔗 Bagikan</a></div></header>${a.image&&h===1?`<div class="cover" style="background-image:url('${a.image}')"><img src="${a.image}" alt="${esc(a.title)}"></div>`:''}${bag[h-1]}${nav}${akhir?`<div class="pcta"><div><b>Siap berlatih?</b><span>Coba try out dan latihan soal untuk mengukur kesiapan kamu.</span></div><a class="btn accent" href="#/harga">Lihat Paket</a></div><div id="kom" class="kom"></div>`:''}</article>${DB.articles.filter(x=>x.id!==a.id).length?`<section class="pmore"><h3>Baca juga</h3><div class="grid g3">${DB.articles.filter(x=>x.id!==a.id).slice(0,3).map(artCard).join('')}</div></section>`:''}</div>`}
+  return crumb('Berita')+`<div class="wrap page"><h1>Berita</h1>${DB.articles.length?`<div class="grid g3">${DB.articles.map(artCard).join('')}</div>`:'<div class="empty">Belum ada berita.</div>'}</div>`;
 },
 video(a,b){
   const all=DB.videos||[];
