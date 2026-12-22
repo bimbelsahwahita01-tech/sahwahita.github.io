@@ -349,11 +349,10 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 .post .pager a{text-decoration:none}
 
 /* kolom pencarian di bagian atas */
-.srow{display:flex;justify-content:flex-end;padding-bottom:10px}
-#cari{display:flex;width:100%;max-width:380px;border:1.5px solid rgba(201,162,39,.7);border-radius:10px;overflow:hidden;background:#fff}
-#cari input{flex:1;min-width:0;border:0;border-radius:0;box-shadow:none;padding:8px 14px;font-size:16px;color:#10262e;background:#fff}
+#cari{display:flex;flex:none;width:210px;height:38px;border:1.5px solid rgba(201,162,39,.7);border-radius:10px;overflow:hidden;background:#fff}
+#cari input{flex:1;min-width:0;border:0;border-radius:0;box-shadow:none;padding:0 10px;font-size:14px;color:#10262e;background:#fff}
 #cari:focus-within{border-color:#1d3f87;box-shadow:0 0 0 3px rgba(29,63,135,.18)}
-#cari button{flex:none;width:48px;border:0;background:#0b1f4a;cursor:pointer;display:grid;place-items:center}
+#cari button{flex:none;width:40px;border:0;background:#0b1f4a;cursor:pointer;display:grid;place-items:center}
 #cari button:hover{background:#1d3f87}
 #cari svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
 
@@ -458,6 +457,25 @@ header.top nav.main{margin-left:0}
 }
 @media(min-width:901px) and (max-width:1199px){header.top nav.main{margin-left:auto}}
 @media(max-width:900px){header.top nav.main{top:100%}}
+/* satu baris: logo, ikon sosmed, menu, pencarian */
+@media(min-width:1280px){
+ header.top .hrow{max-width:1500px;gap:12px;padding:0 16px}
+ header.top .brand{font-size:17px;gap:8px}
+ header.top .brand img{width:40px;height:40px}
+ #hsoc .soc{gap:6px}
+ #hsoc .soc a{width:28px;height:28px}
+ header.top nav.main{gap:0}
+ header.top nav.main>a{padding:8px;font-size:14px}
+ header.top .ddl{padding:8px 2px 8px 8px;font-size:14px}
+ header.top .ddc{padding:8px 6px 8px 3px!important}
+ header.top nav.main a{white-space:nowrap}
+ #cari{flex:1 1 150px;min-width:150px;max-width:240px}
+}
+@media(max-width:1279px){
+ header.top .hrow{flex-wrap:wrap;height:auto;min-height:66px}
+ #cari{order:6;flex-basis:100%;width:100%;margin-bottom:10px}
+ #cari input{font-size:16px}
+}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -470,11 +488,11 @@ header.top nav.main{margin-left:0}
   <div id="hsoc"></div>
   <button class="burger" id="burger" aria-label="Menu">☰</button>
   <nav class="main" id="nav"></nav>
-</div>
-<div class="wrap srow"><form id="cari" role="search">
-  <input type="search" name="q" placeholder="Cari berita, video, produk..." aria-label="Cari di website" maxlength="80" enterkeyhint="search">
+  <form id="cari" role="search">
+  <input type="search" name="q" placeholder="Cari di sini..." aria-label="Cari di website" maxlength="80" enterkeyhint="search">
   <button type="submit" aria-label="Cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-</form></div></header>
+</form>
+</div></header>
 <main id="view"><div style="text-align:center;padding:90px 20px"><h1>SAHWAHITA</h1><p>Platform Bimbel Online, Produk Digital, Pendidikan, &amp; Diklat Online</p></div></main>
 <footer class="foot" id="foot"></footer>
 <div id="modal"></div>
