@@ -188,9 +188,36 @@ async function handleBerita(request, env, url, id) {
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=300" } });
 }
 
+// ---- /sitemap.xml otomatis: halaman tetap + semua berita dari database (selalu mutakhir) ----
+async function handleSitemap(request, env, url) {
+  const fallback = () => env.ASSETS.fetch(request); // bila gagal, pakai sitemap.xml statis di repo
+  try {
+    const api = `${SUPABASE_URL}/rest/v1/items?kind=eq.articles&select=id,data&limit=2000`;
+    const r = await fetch(api, { headers: { apikey: SUPABASE_KEY } });
+    if (!r.ok) return fallback();
+    const rows = await r.json();
+    if (!Array.isArray(rows)) return fallback();
+    const ymd = (d) => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toISOString().slice(0, 10) : ""; };
+    const u = (loc, last) => `<url><loc>${esc(loc)}</loc>${last ? `<lastmod>${last}</lastmod>` : ""}</url>`;
+    const items = rows
+      .filter((x) => x && x.id && x.data)
+      .map((x) => ({ id: x.id, last: ymd(x.data.date) }))
+      .sort((a, b) => (b.last || "").localeCompare(a.last || ""));
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      [u(url.origin + "/"), u(url.origin + "/tentang"), u(url.origin + "/kontak"), u(url.origin + "/privasi")]
+        .concat(items.map((x) => u(`${url.origin}/berita/${encodeURIComponent(x.id)}`, x.last))).join("\n") +
+      `\n</urlset>\n`;
+    return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=600" } });
+  } catch (e) {
+    return fallback();
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/sitemap.xml") return handleSitemap(request, env, url);
     const mv = url.pathname.match(/^\/video\/([^/]+)\/?$/);
     if (mv) return handleVideo(request, env, url, decodeURIComponent(mv[1]));
     const m = url.pathname.match(/^\/berita\/([^/]+)\/?$/);
