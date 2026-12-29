@@ -1577,6 +1577,7 @@ function render(){
   if(r!=='tryout'&&T){T.done=true;clearInterval(TI);T=null}
   let html;
   shell();document.title='Sahwahita | Bimbel, Produk Digital & Diklat';
+  if((r==='berita'||r==='artikel')&&a){const _ar=byId(DB.articles,a);if(_ar)document.title=_ar.title+' | SAHWAHITA'} /* judul tab tetap judul artikel */
   if(r==='admin'){html=adminView(a,b);if(isAdmin())document.body.classList.add('is-admin')}
   else if(r==='tryout'){html=T&&T.pkg.id===a?tryoutView():`<div class="wrap page" style="padding-top:60px"><div class="empty">Sesi tryout tidak aktif. <a href="#/paket/${esc(a)}">Kembali ke paket</a></div></div>`}
   else if(r==='hasil')html=resultView();
