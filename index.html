@@ -656,7 +656,7 @@ function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(
 
 /* ============ data (Supabase) ============ */
 let DB=null,sb=null,ADMIN=false,SNAP={};
-const KINDS=['categories','packages','produk','pendidikan','diklat','articles','videos','materi','events','prices','faqs'];
+const KINDS=['categories','packages','produk','pendidikan','diklat','articles','videos','materi','events','prices','faqs','modul'];
 const stable=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v;
 const sig=(pos,d)=>pos+JSON.stringify(d,(k,v)=>stable(v));
 function rowsOf(){
@@ -909,7 +909,7 @@ function shell(){
   const roots=catRoots();
   $('#nav').innerHTML=`<a href="#/">Home</a>
   <div class="dd"><a class="ddl" href="#/bimbel">Bimbel Online</a><button class="ddb ddc" type="button" aria-label="Buka submenu Bimbel">▾</button><div class="ddm">
-    <a href="${esc(extUrl('Bimbel'))}" target="_blank" rel="noopener"><b>CAT Simulasi</b></a><a class="dhijau" href="#/harga">Paket Harga</a></div></div>
+    <a href="#/modul">Modul</a><a href="${esc(extUrl('Bimbel'))}" target="_blank" rel="noopener"><b>CAT Simulasi</b></a><a class="dhijau" href="#/harga">Paket Harga</a></div></div>
   ${lnk('Produk','#/produk-digital','Produk Digital')}${lnk('Pendidikan','#/pendidikan','Pendidikan')}${lnk('Diklat','#/diklat','Diklat Online')}<a href="#/berita">Berita</a><a href="#/video">Video</a>`;
   const s=S();
   const wa=s.whatsapp?`<a href="https://wa.me/${waNum(s.whatsapp)}" target="_blank" rel="noopener">${TK_IC.waChannel.replace('aria-label="Channel WhatsApp" role="img"','aria-hidden="true"')}Admin Sahwahita</a>`:'';
@@ -1020,6 +1020,11 @@ bimbel(){return sectionPage('bimbel','Bimbel',S().bimbelSub||S().siteName+' meny
 'produk-digital'(){return itemPage('produk','Produk Digital',S().produkSub||S().siteName+' menyediakan produk digital berkualitas berupa e-book, modul PDF, bank soal, dan paket latihan yang dapat diakses kapan saja untuk mendukung persiapan, peningkatan pengetahuan, dan kesuksesan Anda.',S().siteName+' sedang menyiapkan produk digital terbaik untuk Anda.','Beli / Pesan','Halo '+S().siteName+', saya ingin info Produk Digital')},
 pendidikan(){return itemPage('pendidikan','Pendidikan',S().pendidikanSub||S().siteName+' menyediakan layanan pendidikan untuk mendukung peningkatan pengetahuan, keterampilan, dan kesuksesan Anda.','Program Pendidikan '+S().siteName+' akan segera diumumkan di sini.','Daftar Sekarang','Halo '+S().siteName+', saya ingin info Pendidikan')},
 diklat(){return itemPage('diklat','Diklat',S().diklatSub||S().siteName+' menyelenggarakan pendidikan dan pelatihan (Diklat) untuk mendukung pengembangan kompetensi calon maupun aparatur sipil negara, serta meningkatkan pengetahuan dan keterampilan Anda.','Jadwal dan program Diklat '+S().siteName+' akan segera diumumkan di sini.','Daftar Sekarang','Halo '+S().siteName+', saya ingin info Diklat')},
+modul(){
+  const a=[...(DB.modul||[])].sort((x,y)=>(+y.part||0)-(+x.part||0));
+  const kartu=m=>`<div class="card pk"><div><span class="tag">${esc(m.sec||'Umum')}</span>${m.part?` <span class="tag">SKD PART ${esc(m.part)}</span>`:''}</div><h3>${esc(m.title)}</h3><div class="meta">${esc(m.desc||'')}</div>${/^https:\/\//i.test(String(m.link||'').trim())?`<div class="row"><a class="btn sm accent" href="${esc(String(m.link).trim())}" target="_blank" rel="noopener">📖 Baca modul</a></div>`:''}</div>`;
+  return crumb('<a href="#/bimbel">Bimbel Online</a>','Modul')+`<div class="wrap page"><h1>Modul Bimbel</h1><p style="color:var(--muted)">Modul belajar SKD (TWK, TIU, TKP) dari SAHWAHITA.</p>${a.length?`<div class="grid g3" style="margin-top:24px">${a.map(kartu).join('')}</div>`:'<div class="empty">Belum ada modul.</div>'}</div>`;
+},
 materi(){
   return crumb('Materi')+`<div class="wrap page"><h1>Materi</h1>${DB.materi.length?`<div class="grid g2">${DB.materi.map(m=>`<div class="card pk"><h3>${esc(m.title)}</h3><div class="meta">${esc(m.desc)}</div><div class="row">${m.file?`<a class="btn sm" href="${m.file}" download="${esc(m.fileName||'materi')}">⬇ Unduh ${esc(m.fileName||'file')}</a>`:''}${m.link?`<a class="btn sm ghost" href="${esc(m.link)}" target="_blank" rel="noopener">Buka tautan</a>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Belum ada materi.</div>'}</div>`;
 },
@@ -1239,6 +1244,10 @@ const CRUD={
   fields:()=>[{name:'name',label:'Nama paket',req:1},{name:'price',label:'Harga',hint:'Contoh: Rp49.000',req:1},{name:'oldPrice',label:'Harga coret (opsional)',hint:'Contoh: IDR 500.000,-'},{name:'period',label:'Periode',hint:'Contoh: per bulan'},{name:'features',label:'Fitur (satu per baris)',type:'lines'},{name:'highlight',label:'Tandai sebagai "Terpopuler"',type:'checkbox'}],
   cols:[['Paket',x=>`<b>${esc(x.name)}</b>`],['Harga',x=>esc(x.price)],['Periode',x=>esc(x.period)]],
   blank:()=>({name:'',price:'',period:'',features:[],highlight:false})},
+ modul:{label:'Modul',title:'Modul Bimbel',sub:'Tempel link modul (misalnya Google Drive). Tampil di menu Bimbel Online > Modul.',prepend:1,
+  fields:()=>[{name:'title',label:'Judul modul',req:1},{name:'sec',label:'Bagian',type:'select',options:[['TWK','TWK'],['TIU','TIU'],['TKP','TKP'],['Umum','Umum']]},{name:'part',label:'SKD PART ke- (boleh kosong)',type:'number'},{name:'link',label:'Link modul',req:1,ph:'https://',hint:'Harus diawali https://. Kalau dari Google Drive, atur "Siapa saja yang memiliki link".'},{name:'desc',label:'Keterangan singkat (opsional)',type:'textarea',rows:3}],
+  cols:[['Judul',x=>`<b>${esc(x.title)}</b>`],['Bagian',x=>esc(x.sec)],['Part',x=>esc(x.part||'—')]],
+  blank:()=>({title:'',sec:'TWK',part:'',link:'',desc:''})},
  faqs:{label:'FAQ',title:'FAQ',sub:'Pertanyaan yang sering diajukan.',
   fields:()=>[{name:'q',label:'Pertanyaan',req:1},{name:'a',label:'Jawaban',type:'textarea',rows:4,req:1}],
   cols:[['Pertanyaan',x=>`<b>${esc(x.q)}</b>`],['Jawaban',x=>esc((x.a||'').slice(0,80))]],
