@@ -77,6 +77,14 @@ setInterval(() => {
   if (v.sah && v.akhir) { if (!$("#lanjut")) { bar.innerHTML = '✅ Selesai. <button id="lanjut">Lanjut</button>'; $("#lanjut").onclick = muat; } }
   else bar.textContent = v.sah ? "Gulir sampai halaman terakhir." : "⏳ Sisa " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + (v.jalan ? "" : " (berhenti: baca dan gulir modulnya)");
 }, 1000);
+// catat kunjungan ke statistik website (sama dengan index.html)
+try {
+  let id = localStorage.getItem("sw_vid");
+  if (!id) { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); localStorage.setItem("sw_vid", id); }
+  if (!/bot|crawl|spider|preview|facebookexternalhit/i.test(navigator.userAgent))
+    supabase.createClient("https://mzrblchaoezhrawbmkdk.supabase.co", "sb_publishable_do1eWtuMBu6t8WmYql4hkg_or2Tmuo1", { auth: { persistSession: false, storageKey: "sw-web" } })
+      .from("visits").insert({ visitor: id, path: "/baca" }).then(() => {}, () => {});
+} catch (e) {}
 const muat = () => mulai().catch((e) => { isi.textContent = "Gagal: " + e.message; });
 muat();
 </script></body></html>
