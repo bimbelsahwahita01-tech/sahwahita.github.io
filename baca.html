@@ -13,6 +13,14 @@ let v = null, aksi = Date.now();
 ["scroll","wheel","touchstart","touchmove","pointerdown","mousemove","keydown"].forEach((n) => addEventListener(n, () => { aksi = Date.now(); }, { passive: true }));
 const buka = () => { const w = new Date(Date.now() + 8 * 3600000); return w.getUTCDay() !== 0 && w.getUTCHours() >= 8; };
 
+async function linkWeb(part) { // link dari panel admin sahwahita.com > Modul
+  try {
+    const k = "sb_publishable_do1eWtuMBu6t8WmYql4hkg_or2Tmuo1";
+    const r = await fetch("https://mzrblchaoezhrawbmkdk.supabase.co/rest/v1/items?select=data&kind=eq.modul", { headers: { apikey: k }, cache: "no-store" });
+    if (!r.ok) return [];
+    return (await r.json()).map((x) => x.data || {}).filter((d) => Number(d.part) === part && /^https:\/\//i.test(d.link || ""));
+  } catch (e) { return []; }
+}
 async function mulai() {
   v = null; bar.textContent = "";
   if (!part) { isi.innerHTML = 'Buka halaman ini lewat tombol "Baca modul" di <a href="https://lms.sahwahita.com">LMS</a>.'; return; }
@@ -25,8 +33,9 @@ async function mulai() {
   const pdf = await run(db.from("part_pdf").select("sec,path").eq("part", part));
   const video = await run(db.from("modules").select("category").like("category", "VIDEO PART " + part + " - %"));
   const link = await run(db.from("modules").select("category,file_url").like("category", "MODUL PART " + part + " - %"));
+  const web = await linkWeb(part);
   const tahap = ["TWK","TIU","TKP"].flatMap((s) => [
-    { key: "M-" + s, sec: s, pdf: link.find((x) => x.category.endsWith(" - " + s)) || pdf.find((x) => x.sec === s) },
+    { key: "M-" + s, sec: s, pdf: web.filter((d) => d.sec === s).map((d) => ({ file_url: d.link }))[0] || link.find((x) => x.category.endsWith(" - " + s)) || pdf.find((x) => x.sec === s) },
     { key: "V-" + s, sec: s, video: video.some((x) => x.category.endsWith(" - " + s)) }]).filter((t) => t.pdf || t.video);
   if (!tahap.length) { isi.textContent = "Modul Part ini belum tersedia."; return; }
   const w = await run(db.rpc("belajar_tahap", { p_part: part, p_sec: tahap[0].key, p_mulai: true }));
