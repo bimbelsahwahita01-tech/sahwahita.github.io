@@ -43,6 +43,68 @@ async function linkWeb(part) { // link dari panel admin sahwahita.com > Modul
     return (await r.json()).map((x) => x.data || {}).filter((d) => Number(d.part) === part && /^https:\/\//i.test(d.link || ""));
   } catch (e) { return []; }
 }
+// Part hari ini: aturan sama dengan planFor di LMS (hari Minggu tidak menaikkan Part)
+async function partHariIni() {
+  const hari = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const rows = await run(db.from("part_harian").select("tanggal,part").lte("tanggal", hari).order("tanggal"));
+  const dasar = rows.pop() || { tanggal: "2026-12-31", part: 40 };
+  const nomor = (d) => Date.parse(d + "T00:00:00Z") / 86400000, minggu = (n) => Math.floor((n + 4) / 7);
+  const a = nomor(dasar.tanggal), b = nomor(hari);
+  return Math.min(100, Math.max(1, dasar.part + b - a - (minggu(b) - minggu(a))));
+}
+// Menampilkan satu modul (tautan atau PDF) ke dalam wadah
+async function tampilkan(m, layar) {
+  if (m.file_url) {
+    const asli = m.file_url;
+    if (!/^https:\/\//i.test(asli)) throw new Error("Link modul tidak valid.");
+    const drive = asli.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+    const f = document.createElement("iframe"), a = document.createElement("a");
+    f.src = drive ? "https://drive.google.com/file/d/" + drive[1] + "/preview" : asli;
+    f.style.cssText = "width:100%;height:75vh;border:0;background:#fff";
+    a.href = asli; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Modul tidak tampil? Buka di tab baru";
+    layar.replaceChildren(f, a);
+    return f;
+  }
+  const url = (await run(db.storage.from("modul-pdf").createSignedUrl(m.path, 3600))).signedUrl;
+  const cdn = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  const lib = await import(cdn + "pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc = cdn + "pdf.worker.min.mjs";
+  const doc = await lib.getDocument({ url }).promise;
+  layar.textContent = "";
+  for (let i = 1; i <= doc.numPages && layar.isConnected; i++) {
+    const page = await doc.getPage(i), view = page.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
+    c.width = view.width; c.height = view.height; layar.append(c);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: view }).promise;
+  }
+}
+/* Baca lagi modul yang sudah selesai: tanpa hitungan waktu dan tanpa mengubah progres. */
+function kartuUlang(lewat, sedangBelajar) {
+  const kotak = document.createElement("div");
+  kotak.innerHTML = '<h3>📂 Baca lagi modul yang sudah selesai</h3><p></p><div></div>';
+  const tombol = kotak.querySelector("p"), layar = kotak.querySelector("div");
+  const buka = async (t) => {
+    if (sedangBelajar) { // hentikan dulu hitungan modul yang sedang berjalan
+      if (v && v.jalan) await kirim(false);
+      v = null; bar.textContent = "";
+      isi.innerHTML = '<p><button type="button">← Kembali ke modul yang sedang dipelajari</button></p>';
+      isi.querySelector("button").onclick = muat;
+      isi.append(kotak);
+      sedangBelajar = false;
+    }
+    const wadah = document.createElement("div");
+    wadah.innerHTML = "<h2>Modul " + t.sec + " - SKD PART " + part + "</h2><div>Memuat modul…</div>";
+    layar.replaceChildren(wadah);
+    try { await tampilkan(t.pdf, wadah.lastElementChild); }
+    catch (e) { wadah.lastElementChild.textContent = "Gagal: " + e.message; }
+  };
+  lewat.forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "📖 Modul " + t.sec; b.onclick = () => buka(t);
+    tombol.append(b, " ");
+  });
+  isi.append(kotak);
+  if (!sedangBelajar) buka(lewat[lewat.length - 1]); // tidak ada modul berjalan: langsung tampilkan yang terakhir selesai
+}
 async function mulai() {
   v = null; bar.textContent = "";
   if (!part) { isi.innerHTML = 'Buka halaman ini lewat tombol "Baca modul" di <a href="https://lms.sahwahita.com">LMS</a>.'; return; }
@@ -62,33 +124,21 @@ async function mulai() {
   if (!tahap.length) { isi.textContent = "Modul Part ini belum tersedia."; return; }
   const w = await run(db.rpc("belajar_tahap", { p_part: part, p_sec: tahap[0].key, p_mulai: true }));
   const t = tahap.find((x) => Number(w[x.key] || 0) < 300);
-  if (!t || !t.pdf) { isi.innerHTML = "<h2>" + (t ? "Lanjut tonton video " + t.sec : "Semua modul dan video selesai") + '</h2><a class="btn" href="https://lms.sahwahita.com">Buka LMS</a>'; return; }
-  isi.innerHTML = "<h2>Modul " + t.sec + " - SKD PART " + part + '</h2><div id="layar">Memuat modul…</div>';
-  if (t.pdf.file_url) {
-    const asli = t.pdf.file_url;
-    if (!/^https:\/\//i.test(asli)) throw new Error("Link modul tidak valid.");
-    const drive = asli.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
-    const f = document.createElement("iframe"), a = document.createElement("a");
-    f.src = drive ? "https://drive.google.com/file/d/" + drive[1] + "/preview" : asli;
-    f.style.cssText = "width:100%;height:75vh;border:0;background:#fff";
-    a.href = asli; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Modul tidak tampil? Buka di tab baru";
-    $("#layar").replaceChildren(f, a);
-    v = { key: t.key, detik: Number(w[t.key] || 0), jalan: false, ping: 0, akhir: true, siap: false, bingkai: f };
+  // Modul yang sudah selesai boleh dibaca lagi hanya untuk Part hari ini, dan tidak saat menunggu posttest
+  const lewat = tahap.slice(0, t ? tahap.indexOf(t) : tahap.length).filter((x) => x.pdf && x.key.startsWith("M-"));
+  const boleh = lewat.length && (t || status.post !== null) && part === await partHariIni();
+  if (!t || !t.pdf) {
+    isi.innerHTML = "<h2>" + (t ? "Lanjut tonton video " + t.sec : "Semua modul dan video selesai") + '</h2><a class="btn" href="https://lms.sahwahita.com">Buka LMS</a>';
+    if (boleh) kartuUlang(lewat, false);
     return;
   }
-  const url = (await run(db.storage.from("modul-pdf").createSignedUrl(t.pdf.path, 3600))).signedUrl;
-  const cdn = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
-  const lib = await import(cdn + "pdf.min.mjs");
-  lib.GlobalWorkerOptions.workerSrc = cdn + "pdf.worker.min.mjs";
-  const doc = await lib.getDocument({ url }).promise, layar = $("#layar");
-  layar.textContent = "";
-  v = { key: t.key, detik: Number(w[t.key] || 0), jalan: false, ping: 0, akhir: false, siap: false };
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i), view = page.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
-    c.width = view.width; c.height = view.height; layar.append(c);
-    await page.render({ canvasContext: c.getContext("2d"), viewport: view }).promise;
-  }
-  v.siap = true;
+  isi.innerHTML = "<h2>Modul " + t.sec + " - SKD PART " + part + '</h2><div id="layar">Memuat modul…</div>';
+  const layar = $("#layar");
+  const s = v = { key: t.key, detik: Number(w[t.key] || 0), jalan: false, ping: 0, akhir: false, siap: false };
+  if (boleh) kartuUlang(lewat, true);
+  const bingkai = await tampilkan(t.pdf, layar);
+  if (bingkai) { s.bingkai = bingkai; s.akhir = true; }
+  else s.siap = true;
 }
 function login() {
   isi.innerHTML = '<h2>Masuk dengan akun LMS</h2><form><input type="email" placeholder="Email" required><input type="password" placeholder="Kata sandi" required><button>Masuk</button></form>';
