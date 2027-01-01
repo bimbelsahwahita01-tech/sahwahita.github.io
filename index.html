@@ -562,6 +562,29 @@ body:not(.is-admin) section.s.alt{background:rgba(255,255,255,.88)}
 @media(max-width:900px){.hero .wrap{padding-top:40px;padding-bottom:36px}.hero .wrap>div:first-child:after{left:-4%;width:108%;opacity:.5}}
 /* peta berhenti sebelum dinding gedung & toga */
 @media(min-width:901px){.hero .wrap>div:first-child:after{left:-8%;width:115%;background-position:left center}}
+/* Kartu Modul berwarna: TWK merah, TIU kuning, TKP hijau (dipadu putih & hitam) */
+body .card.md{--c:#c9a227;--c2:#7a5a0c;--soft:#fbf3d6;padding:0;gap:0;overflow:hidden;position:relative;border:2px solid var(--c);background:linear-gradient(160deg,#fff 45%,var(--soft));box-shadow:0 8px 24px rgba(0,0,0,.14);transition:transform .2s,box-shadow .2s}
+body .card.md-twk{--c:#dc2626;--c2:#991b1b;--soft:#fecaca}
+body .card.md-tiu{--c:#facc15;--c2:#a16207;--soft:#fef08a}
+body .card.md-tkp{--c:#16a34a;--c2:#166534;--soft:#bbf7d0}
+body .card.md:hover{transform:translateY(-6px);box-shadow:0 16px 34px color-mix(in srgb,var(--c) 45%,transparent)}
+.md-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:96px;padding:18px 20px;color:#fff;background:linear-gradient(120deg,#0b0b0b 0%,var(--c2) 52%,var(--c) 82%,#fff 130%)}
+.md-head::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.08) 0 10px,transparent 10px 22px)}
+.md-head::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:left .6s}
+.md:hover .md-head::after{left:125%}
+.md-ic{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:#111;border:3px solid var(--c);box-shadow:0 0 0 3px rgba(0,0,0,.55)}
+.md-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.md-name{position:relative;min-width:0;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.md-name b{display:block;font-size:26px;line-height:1.1;letter-spacing:.08em}
+.md-name small{display:block;font-size:12.5px;font-weight:600;line-height:1.35}
+.md-body{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 20px 22px;position:relative}
+.md-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--c) 0 34%,#fff 34% 66%,#0b0b0b 66%)}
+body .md .tag{background:#0b0b0b;color:#fff;border:1px solid var(--c)}
+body .md .btn{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;border:2px solid #0b0b0b;margin-top:auto}
+body .md .btn:hover{background:#0b0b0b;border-color:var(--c)}
+body .md-tiu .btn{background:linear-gradient(135deg,#fde047,#eab308);color:#111}
+body .md-tiu .btn:hover{background:#0b0b0b;color:#fde047}
+@media(prefers-reduced-motion:reduce){body .card.md,.md-head::after{transition:none}body .card.md:hover{transform:none}.md-head::after{display:none}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5856249764448013"
      crossorigin="anonymous"></script>
@@ -1022,7 +1045,13 @@ pendidikan(){return itemPage('pendidikan','Pendidikan',S().pendidikanSub||S().si
 diklat(){return itemPage('diklat','Diklat',S().diklatSub||S().siteName+' menyelenggarakan pendidikan dan pelatihan (Diklat) untuk mendukung pengembangan kompetensi calon maupun aparatur sipil negara, serta meningkatkan pengetahuan dan keterampilan Anda.','Jadwal dan program Diklat '+S().siteName+' akan segera diumumkan di sini.','Daftar Sekarang','Halo '+S().siteName+', saya ingin info Diklat')},
 modul(){
   const a=[...(DB.modul||[])].sort((x,y)=>(+y.part||0)-(+x.part||0));
-  const kartu=m=>`<div class="card pk"><div><span class="tag">${esc(m.sec||'Umum')}</span>${m.part?` <span class="tag">SKD PART ${esc(m.part)}</span>`:''}</div><h3>${esc(m.title)}</h3><div class="meta">${esc(m.desc||'')}</div>${/^https:\/\//i.test(String(m.link||'').trim())?`<div class="row"><a class="btn sm accent" href="${esc(String(m.link).trim())}" target="_blank" rel="noopener">📖 Baca modul</a></div>`:''}</div>`;
+  const IKON={
+    twk:['Tes Wawasan Kebangsaan','<path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/>'],
+    tiu:['Tes Intelegensia Umum','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],
+    tkp:['Tes Karakteristik Pribadi','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'],
+    umum:['Modul Belajar','<path d="M12 6c-2-1.500-5-2-9-1v14c4-1 7-.500 9 1 2-1.500 5-2 9-1V5c-4-1-7-.500-9 1zM12 6v14"/>']};
+  const kartu=m=>{const sec=String(m.sec||'Umum').trim(),k=IKON[sec.toLowerCase()]?sec.toLowerCase():'umum',link=String(m.link||'').trim();
+    return `<div class="card pk md md-${k}"><div class="md-head"><span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${IKON[k][1]}</svg></span><div class="md-name"><b>${esc(sec.toUpperCase())}</b><small>${IKON[k][0]}</small></div></div><div class="md-body">${m.part?`<span class="tag">SKD PART ${esc(m.part)}</span>`:''}<h3>${esc(m.title)}</h3>${m.desc?`<div class="meta">${esc(m.desc)}</div>`:''}${/^https:\/\//i.test(link)?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">📖 Baca modul</a>`:''}</div></div>`};
   return crumb('<a href="#/bimbel">Bimbel Online</a>','Modul')+`<div class="wrap page"><h1>Modul Bimbel</h1><p style="color:var(--muted)">Modul belajar SKD (TWK, TIU, TKP) dari SAHWAHITA.</p><p><a href="https://www.youtube.com/@sahwahita_2026" target="_blank" rel="noopener"><b>▶ Tonton di Channel YouTube SAHWAHITA</b></a></p><p class="meta">Peserta bimbel: buka modul harian lewat tombol di <a href="https://lms.sahwahita.com">LMS</a> agar waktu bacanya tercatat.</p>${a.length?`<div class="grid g3" style="margin-top:24px">${a.map(kartu).join('')}</div>`:'<div class="empty">Belum ada modul.</div>'}</div>`;
 },
 materi(){
