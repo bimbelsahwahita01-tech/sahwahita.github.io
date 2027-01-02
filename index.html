@@ -610,7 +610,15 @@ body .md-tiu .btn:hover{background:#0b0b0b;color:#fde047}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* link bersih /berita/ID dan /video/ID (untuk pratinjau WhatsApp) -> diarahkan ke rute hash di dalam aplikasi */
-(function(){var m=location.pathname.match(/^\/(berita|video)\/([^\/]+)/);if(m&&!location.hash)history.replaceState(null,'','/#/'+m[1]+'/'+m[2])})();
+/* ============ alamat bersih (tanpa #) untuk halaman publik ============ */
+const PUB=/^(bimbel|produk-digital|pendidikan|diklat|berita|artikel|video|modul|harga|faq|kategori|paket)(\/|$)/;
+const hashRute=()=>location.hash.startsWith('#/');
+const rute=()=>hashRute()?location.hash.slice(2):location.pathname.replace(/^\/(index\.html$)?/,'').replace(/\/+$/,'');
+let _rute=null;
+/* tautan lama /#/bimbel otomatis menjadi /bimbel */
+function rapikanAlamat(){const p=location.hash.slice(2);if(hashRute()&&(p===''||PUB.test(p)))history.replaceState(null,'','/'+p)}
+function rapikanTautan(){document.querySelectorAll('a[href^="#/"]').forEach(a=>{const p=a.getAttribute('href').slice(2);if(p===''||PUB.test(p))a.setAttribute('href','/'+p)})}
+function pindah(){if(DB&&rute()!==_rute)render()}
 /* ============ konfigurasi Supabase ============ */
 const SUPABASE_URL='https://mzrblchaoezhrawbmkdk.supabase.co';
 const SUPABASE_KEY='sb_publishable_do1eWtuMBu6t8WmYql4hkg_or2Tmuo1';
@@ -1580,7 +1588,7 @@ let _lastV='';
 function catatKunjungan(){
   try{
     if(!sb||ADMIN)return;
-    const p=location.hash.replace(/^#\/?/,'');
+    const p=rute();
     if(/^admin/.test(p)||/^(tryout|hasil)/.test(p))return;
     if(/bot|crawl|spider|preview|facebookexternalhit/i.test(navigator.userAgent))return;
     if(_lastV===p)return;_lastV=p;
@@ -1611,11 +1619,14 @@ async function muatStat(){
 function render(){
   if(!DB)return;
   document.body.classList.remove('is-admin');
-  const parts=location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent),[r,a,b]=parts;
+  rapikanAlamat();_rute=rute();
+  const parts=_rute.split('/').map(decodeURIComponent),[r,a,b]=parts;
   if(r!=='tryout'&&T){T.done=true;clearInterval(TI);T=null}
   let html;
   shell();document.title='Sahwahita | Bimbel, Produk Digital & Diklat';
   if((r==='berita'||r==='artikel')&&a){const _ar=byId(DB.articles,a);if(_ar)document.title=_ar.title+' | SAHWAHITA'} /* judul tab tetap judul artikel */
+  const JUDUL={bimbel:'Bimbel Online','produk-digital':'Produk Digital',pendidikan:'Pendidikan',diklat:'Diklat Online',berita:'Berita',video:'Video',modul:'Modul Bimbel',harga:'Paket Harga',faq:'FAQ'};
+  if(!a&&JUDUL[r])document.title=JUDUL[r]+' | SAHWAHITA';
   if(r==='admin'){html=adminView(a,b);if(isAdmin())document.body.classList.add('is-admin')}
   else if(r==='tryout'){html=T&&T.pkg.id===a?tryoutView():`<div class="wrap page" style="padding-top:60px"><div class="empty">Sesi tryout tidak aktif. <a href="#/paket/${esc(a)}">Kembali ke paket</a></div></div>`}
   else if(r==='hasil')html=resultView();
@@ -1627,6 +1638,9 @@ function render(){
   else if(pages[r]&&r!=='kategori')html=pages[r]();
   else html=r?nf():pages.home();
   $('#view').innerHTML=html;
+  rapikanTautan();
+  const kanon=document.querySelector('link[rel="canonical"]');
+  if(kanon&&!hashRute())kanon.href=location.origin+'/'+(r==='berita'&&a?'berita/'+encodeURIComponent(a):_rute);
   $('#cari').q.value=r==='cari'?(a||''):'';
   window.scrollTo(0,0);
   if(r==='tryout')tick();
@@ -1668,7 +1682,15 @@ document.addEventListener('click',async e=>{
 window.addEventListener('unhandledrejection',e=>{e.preventDefault();toast((e.reason&&e.reason.message)||'Terjadi kesalahan',1);render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 $('#cari').addEventListener('submit',e=>{e.preventDefault();const i=e.target.q,q=i.value.trim();if(!q)return i.focus();i.blur();location.hash='#/cari/'+encodeURIComponent(q)});
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',pindah);
+window.addEventListener('popstate',pindah);
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="/"]');
+  if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download'))return;
+  const p=a.getAttribute('href').slice(1);
+  if(p!==''&&!PUB.test(p))return; /* /tentang, /kontak, /privasi tetap dibuka biasa */
+  e.preventDefault();history.pushState(null,'','/'+p);render();
+});
 load().then(render);
 </script>
 

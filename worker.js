@@ -206,6 +206,7 @@ async function handleSitemap(request, env, url) {
     const xml =
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       [u(url.origin + "/"), u(url.origin + "/tentang"), u(url.origin + "/kontak"), u(url.origin + "/privasi")]
+        .concat(["bimbel", "produk-digital", "pendidikan", "diklat", "berita", "video"].map((p) => u(`${url.origin}/${p}`)))
         .concat(items.map((x) => u(`${url.origin}/berita/${encodeURIComponent(x.id)}`, x.last))).join("\n") +
       `\n</urlset>\n`;
     return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=600" } });
@@ -214,14 +215,51 @@ async function handleSitemap(request, env, url) {
   }
 }
 
+// ---- halaman menu (/bimbel, /diklat, dst): tampilkan aplikasi dengan judul & canonical sendiri ----
+const BAGIAN = {
+  bimbel: ["Bimbel Online", "Bimbel online, tryout CAT, materi, dan latihan soal SAHWAHITA."],
+  "produk-digital": ["Produk Digital", "E-book, modul, dan paket latihan SAHWAHITA."],
+  pendidikan: ["Pendidikan", "Program dan layanan pendidikan SAHWAHITA."],
+  diklat: ["Diklat Online", "Program pendidikan dan pelatihan online SAHWAHITA."],
+  berita: ["Berita", "Berita seleksi ASN, pendidikan, dan kegiatan SAHWAHITA."],
+  video: ["Video", "Video belajar dan informasi SAHWAHITA."],
+  modul: ["Modul Bimbel", "Modul belajar bimbel SAHWAHITA."],
+  harga: ["Paket Harga", "Paket dan harga layanan bimbel SAHWAHITA."],
+  faq: ["FAQ", "Pertanyaan yang sering diajukan tentang SAHWAHITA."],
+};
+const RUTE_BAGIAN = /^\/(?:(bimbel|produk-digital|pendidikan|diklat|berita|video|modul|harga|faq)|(?:kategori|paket)\/[^\/]+|video\/(?:semua|bimbel|produk|pendidikan|diklat)\/[^\/]+)\/?$/;
+
+async function handleBagian(env, url, nama) {
+  const page = await env.ASSETS.fetch(new Request(new URL("/", url.origin)));
+  let html = await page.text();
+  const info = BAGIAN[nama];
+  const canonical = esc(url.origin + url.pathname.replace(/\/+$/, ""));
+  html = html
+    .replace(/<link\s+rel="canonical"[^>]*>/i, () => `<link rel="canonical" href="${canonical}">`)
+    .replace(/<meta\s+property="og:url"[^>]*>/i, () => `<meta property="og:url" content="${canonical}">`);
+  if (info) {
+    const title = esc(info[0] + " | SAHWAHITA"), desc = esc(info[1]);
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
+      .replace(/<meta\s+name="description"[^>]*>/i, () => `<meta name="description" content="${desc}">`)
+      .replace(/<meta\s+property="og:title"[^>]*>/i, () => `<meta property="og:title" content="${title}">`)
+      .replace(/<meta\s+property="og:description"[^>]*>/i, () => `<meta property="og:description" content="${desc}">`);
+  }
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=300" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/sitemap.xml") return handleSitemap(request, env, url);
     const mv = url.pathname.match(/^\/video\/([^/]+)\/?$/);
     if (mv) return handleVideo(request, env, url, decodeURIComponent(mv[1]));
-    const m = url.pathname.match(/^\/berita\/([^/]+)\/?$/);
-    if (!m) return env.ASSETS.fetch(request);
+    const m = url.pathname.match(/^\/berita\/([^\/]+)(?:\/\d+)?\/?$/);
+    if (!m) {
+      const s = url.pathname.match(RUTE_BAGIAN);
+      if (s) return handleBagian(env, url, s[1]);
+      return env.ASSETS.fetch(request);
+    }
 
     return handleBerita(request, env, url, decodeURIComponent(m[1]));
   },
