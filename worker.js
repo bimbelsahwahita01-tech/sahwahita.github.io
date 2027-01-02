@@ -137,7 +137,7 @@ async function handleBerita(request, env, url, id) {
       info.title = titleRaw; info.image = image ? image.slice(0, 120) : "(kosong / bukan URL)";
 
       const ld = { "@context": "https://schema.org", "@type": "NewsArticle", headline: titleRaw.slice(0, 110), description: descRaw,
-        mainEntityOfPage: canonical, inLanguage: "id", author: { "@type": "Organization", name: "SAHWAHITA" },
+        mainEntityOfPage: canonical, inLanguage: "id", author: { "@type": "Person", name: "I Wayan Abriana Karya", jobTitle: "Admin SAHWAHITA", url: url.origin + "/tentang" },
         publisher: { "@type": "Organization", name: "SAHWAHITA", url: url.origin } };
       if (image) ld.image = [image];
       if (iso) { ld.datePublished = iso; ld.dateModified = iso; }
@@ -167,7 +167,8 @@ async function handleBerita(request, env, url, id) {
       // isi artikel lengkap (semua halaman) langsung di HTML; aplikasi tetap mengambil alih di browser
       const body =
         `<div class="wrap page"><article class="prose post"><header class="ph"><span class="tag">${esc(a.cat || "Berita")}</span><h1>${title}</h1>` +
-        `<div class="pmeta"><span>${esc(fdate(a.date))}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span></div></header>` +
+        `<div class="pmeta"><span>${esc(fdate(a.date))}</span><i class="dot"></i><span>${readMin(a.body)} menit baca</span></div>` +
+        (/Ditulis oleh/i.test(a.body || "") ? "" : `<p class="penulis">Ditulis oleh <a href="/tentang">I Wayan Abriana Karya</a>, Admin SAHWAHITA</p>`) + `</header>` +
         (image ? `<div class="cover" style="background-image:url('${esc(image)}')"><img src="${esc(image)}" alt="${title}"></div>` : "") +
         artBody(a.body) + `</article></div>`;
 
